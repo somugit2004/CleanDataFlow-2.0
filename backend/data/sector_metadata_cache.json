@@ -1,0 +1,392 @@
+{
+  "metadata": {
+    "last_saved_at": "2026-08-19T00:24:24.145599+05:30",
+    "total_entries": 38,
+    "classified_count": 28,
+    "unclassified_count": 10,
+    "cache_ttl_days": 7,
+    "source": "YFINANCE (Yahoo Finance / Morningstar classification)"
+  },
+  "entries": {
+    "RELIANCE": {
+      "symbol": "RELIANCE",
+      "sector": "Energy",
+      "industry": "Oil & Gas Refining & Marketing",
+      "sector_key": "energy",
+      "industry_key": "oil-gas-refining-marketing",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786194251.4352722,
+      "cache_status": "FRESH"
+    },
+    "TCS": {
+      "symbol": "TCS",
+      "sector": "Technology",
+      "industry": "Information Technology Services",
+      "sector_key": "technology",
+      "industry_key": "information-technology-services",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786194251.9071696,
+      "cache_status": "FRESH"
+    },
+    "HDFCBANK": {
+      "symbol": "HDFCBANK",
+      "sector": "Financial Services",
+      "industry": "Banks - Regional",
+      "sector_key": "financial-services",
+      "industry_key": "banks-regional",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786194252.417724,
+      "cache_status": "FRESH"
+    },
+    "MARUTI": {
+      "symbol": "MARUTI",
+      "sector": "Consumer Cyclical",
+      "industry": "Auto Manufacturers",
+      "sector_key": "consumer-cyclical",
+      "industry_key": "auto-manufacturers",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786194252.9256923,
+      "cache_status": "FRESH"
+    },
+    "SUNPHARMA": {
+      "symbol": "SUNPHARMA",
+      "sector": "Healthcare",
+      "industry": "Drug Manufacturers - Specialty & Generic",
+      "sector_key": "healthcare",
+      "industry_key": "drug-manufacturers-specialty-generic",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786194253.449595,
+      "cache_status": "FRESH"
+    },
+    "NONEXISTENTTICKER123": {
+      "symbol": "NONEXISTENTTICKER123",
+      "sector": null,
+      "industry": null,
+      "sector_key": null,
+      "industry_key": null,
+      "sector_source": "UNAVAILABLE",
+      "cached_at": 1786194257.028554,
+      "cache_status": "FRESH"
+    },
+    "INFY": {
+      "symbol": "INFY",
+      "sector": "Technology",
+      "industry": "Information Technology Services",
+      "sector_key": "technology",
+      "industry_key": "information-technology-services",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786194402.339284,
+      "cache_status": "FRESH"
+    },
+    "ICICIBANK": {
+      "symbol": "ICICIBANK",
+      "sector": "Financial Services",
+      "industry": "Banks - Regional",
+      "sector_key": "financial-services",
+      "industry_key": "banks-regional",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786194403.156283,
+      "cache_status": "FRESH"
+    },
+    "TATAMOTORS": {
+      "symbol": "TATAMOTORS",
+      "sector": null,
+      "industry": null,
+      "sector_key": null,
+      "industry_key": null,
+      "sector_source": "UNAVAILABLE",
+      "cached_at": 1786194404.316037,
+      "cache_status": "FRESH"
+    },
+    "ARE&M": {
+      "symbol": "ARE&M",
+      "sector": "Industrials",
+      "industry": "Electrical Equipment & Parts",
+      "sector_key": "industrials",
+      "industry_key": "electrical-equipment-parts",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786217382.4043653,
+      "cache_status": "FRESH"
+    },
+    "TITAN": {
+      "symbol": "TITAN",
+      "sector": "Consumer Cyclical",
+      "industry": "Luxury Goods",
+      "sector_key": "consumer-cyclical",
+      "industry_key": "luxury-goods",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786218207.653505,
+      "cache_status": "FRESH"
+    },
+    "BAJFINANCE": {
+      "symbol": "BAJFINANCE",
+      "sector": "Financial Services",
+      "industry": "Credit Services",
+      "sector_key": "financial-services",
+      "industry_key": "credit-services",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786218216.8148842,
+      "cache_status": "FRESH"
+    },
+    "TATAPOWER": {
+      "symbol": "TATAPOWER",
+      "sector": "Utilities",
+      "industry": "Utilities - Independent Power Producers",
+      "sector_key": "utilities",
+      "industry_key": "utilities-independent-power-producers",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786218450.771421,
+      "cache_status": "FRESH"
+    },
+    "BAJAJ-AUTO": {
+      "symbol": "BAJAJ-AUTO",
+      "sector": "Consumer Cyclical",
+      "industry": "Auto Manufacturers",
+      "sector_key": "consumer-cyclical",
+      "industry_key": "auto-manufacturers",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786220677.9911177,
+      "cache_status": "FRESH"
+    },
+    "SBIN": {
+      "symbol": "SBIN",
+      "sector": null,
+      "industry": null,
+      "sector_key": null,
+      "industry_key": null,
+      "sector_source": "UNAVAILABLE",
+      "cached_at": 1786225195.3242748,
+      "cache_status": "ERROR"
+    },
+    "ZOMATO": {
+      "symbol": "ZOMATO",
+      "sector": null,
+      "industry": null,
+      "sector_key": null,
+      "industry_key": null,
+      "sector_source": "UNAVAILABLE",
+      "cached_at": 1786226112.9284208,
+      "cache_status": "FRESH"
+    },
+    "DIXON": {
+      "symbol": "DIXON",
+      "sector": "Technology",
+      "industry": "Consumer Electronics",
+      "sector_key": "technology",
+      "industry_key": "consumer-electronics",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786226118.06356,
+      "cache_status": "FRESH"
+    },
+    "20MICRONS": {
+      "symbol": "20MICRONS",
+      "sector": "Basic Materials",
+      "industry": "Other Industrial Metals & Mining",
+      "sector_key": "basic-materials",
+      "industry_key": "other-industrial-metals-mining",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786226126.9129233,
+      "cache_status": "FRESH"
+    },
+    "360ONE": {
+      "symbol": "360ONE",
+      "sector": "Financial Services",
+      "industry": "Asset Management",
+      "sector_key": "financial-services",
+      "industry_key": "asset-management",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786226131.6170526,
+      "cache_status": "FRESH"
+    },
+    "3IINFOLTD": {
+      "symbol": "3IINFOLTD",
+      "sector": "Technology",
+      "industry": "Information Technology Services",
+      "sector_key": "technology",
+      "industry_key": "information-technology-services",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786226135.300239,
+      "cache_status": "FRESH"
+    },
+    "LT": {
+      "symbol": "LT",
+      "sector": "Industrials",
+      "industry": "Engineering & Construction",
+      "sector_key": "industrials",
+      "industry_key": "engineering-construction",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786226147.5057309,
+      "cache_status": "FRESH"
+    },
+    "WIPRO": {
+      "symbol": "WIPRO",
+      "sector": "Technology",
+      "industry": "Information Technology Services",
+      "sector_key": "technology",
+      "industry_key": "information-technology-services",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786226152.2486515,
+      "cache_status": "FRESH"
+    },
+    "AXISBANK": {
+      "symbol": "AXISBANK",
+      "sector": "Financial Services",
+      "industry": "Banks - Regional",
+      "sector_key": "financial-services",
+      "industry_key": "banks-regional",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786226165.013775,
+      "cache_status": "FRESH"
+    },
+    "BHARTIARTL": {
+      "symbol": "BHARTIARTL",
+      "sector": "Communication Services",
+      "industry": "Telecom Services",
+      "sector_key": "communication-services",
+      "industry_key": "telecom-services",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786226168.3475225,
+      "cache_status": "FRESH"
+    },
+    "..": {
+      "symbol": "..",
+      "sector": null,
+      "industry": null,
+      "sector_key": null,
+      "industry_key": null,
+      "sector_source": "UNAVAILABLE",
+      "cached_at": 1786233534.2570732,
+      "cache_status": "FRESH"
+    },
+    "AERONEU": {
+      "symbol": "AERONEU",
+      "sector": null,
+      "industry": null,
+      "sector_key": null,
+      "industry_key": null,
+      "sector_source": "UNAVAILABLE",
+      "cached_at": 1786263534.349527,
+      "cache_status": "ERROR"
+    },
+    "AFFLE": {
+      "symbol": "AFFLE",
+      "sector": null,
+      "industry": null,
+      "sector_key": null,
+      "industry_key": null,
+      "sector_source": "UNAVAILABLE",
+      "cached_at": 1786263559.8504941,
+      "cache_status": "ERROR"
+    },
+    "3PLAND": {
+      "symbol": "3PLAND",
+      "sector": null,
+      "industry": null,
+      "sector_key": null,
+      "industry_key": null,
+      "sector_source": "UNAVAILABLE",
+      "cached_at": 1786263572.13552,
+      "cache_status": "ERROR"
+    },
+    "ITC": {
+      "symbol": "ITC",
+      "sector": null,
+      "industry": null,
+      "sector_key": null,
+      "industry_key": null,
+      "sector_source": "UNAVAILABLE",
+      "cached_at": 1786263617.5074584,
+      "cache_status": "ERROR"
+    },
+    "SUZLON": {
+      "symbol": "SUZLON",
+      "sector": "Industrials",
+      "industry": "Specialty Industrial Machinery",
+      "sector_key": "industrials",
+      "industry_key": "specialty-industrial-machinery",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786264372.6031795,
+      "cache_status": "FRESH"
+    },
+    "AARTISURF": {
+      "symbol": "AARTISURF",
+      "sector": "Basic Materials",
+      "industry": "Specialty Chemicals",
+      "sector_key": "basic-materials",
+      "industry_key": "specialty-chemicals",
+      "sector_source": "YFINANCE",
+      "cached_at": 1786264391.126741,
+      "cache_status": "FRESH"
+    },
+    "ESAFSFB": {
+      "symbol": "ESAFSFB",
+      "sector": null,
+      "industry": null,
+      "sector_key": null,
+      "industry_key": null,
+      "sector_source": "UNAVAILABLE",
+      "cached_at": 1787078787.4155562,
+      "cache_status": "ERROR"
+    },
+    "KOTAKBANK": {
+      "symbol": "KOTAKBANK",
+      "sector": "Financial Services",
+      "industry": "Banks - Regional",
+      "sector_key": "financial-services",
+      "industry_key": "banks-regional",
+      "sector_source": "YFINANCE",
+      "cached_at": 1787079249.9012108,
+      "cache_status": "FRESH"
+    },
+    "ASIANPAINT": {
+      "symbol": "ASIANPAINT",
+      "sector": "Basic Materials",
+      "industry": "Specialty Chemicals",
+      "sector_key": "basic-materials",
+      "industry_key": "specialty-chemicals",
+      "sector_source": "YFINANCE",
+      "cached_at": 1787079251.6014855,
+      "cache_status": "FRESH"
+    },
+    "ADANIENT": {
+      "symbol": "ADANIENT",
+      "sector": "Energy",
+      "industry": "Thermal Coal",
+      "sector_key": "energy",
+      "industry_key": "thermal-coal",
+      "sector_source": "YFINANCE",
+      "cached_at": 1787079255.0620573,
+      "cache_status": "FRESH"
+    },
+    "HCLTECH": {
+      "symbol": "HCLTECH",
+      "sector": "Technology",
+      "industry": "Information Technology Services",
+      "sector_key": "technology",
+      "industry_key": "information-technology-services",
+      "sector_source": "YFINANCE",
+      "cached_at": 1787079257.9110572,
+      "cache_status": "FRESH"
+    },
+    "NESTLEIND": {
+      "symbol": "NESTLEIND",
+      "sector": "Consumer Defensive",
+      "industry": "Packaged Foods",
+      "sector_key": "consumer-defensive",
+      "industry_key": "packaged-foods",
+      "sector_source": "YFINANCE",
+      "cached_at": 1787079260.5666153,
+      "cache_status": "FRESH"
+    },
+    "TATACONSUM": {
+      "symbol": "TATACONSUM",
+      "sector": "Consumer Defensive",
+      "industry": "Packaged Foods",
+      "sector_key": "consumer-defensive",
+      "industry_key": "packaged-foods",
+      "sector_source": "YFINANCE",
+      "cached_at": 1787079264.145591,
+      "cache_status": "FRESH"
+    }
+  }
+}

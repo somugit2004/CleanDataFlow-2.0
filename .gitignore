@@ -1,0 +1,34 @@
+# Environment variables & secrets
+.env
+.env.*
+*.env
+*.pem
+*.key
+credentials.json
+
+# Databases & local storage
+*.db
+*.sqlite
+*.sqlite3
+analysis_storage.db
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+
+# Provider cache directory
+backend/data/.provider_cache/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Node dependencies (if applicable)
+node_modules/
+dist/
+build/

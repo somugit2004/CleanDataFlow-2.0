@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>CLEANDATAFLOW 2.0 - Stock Analysis & Research View</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="shared.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="shared.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "fontFamily": {
+                        "heading": ["Space Grotesk", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"],
+                        "label-caps": ["Space Grotesk", "sans-serif"],
+                        "display-lg": ["Space Grotesk", "sans-serif"],
+                        "body-lg": ["Inter", "sans-serif"],
+                        "body-md": ["Inter", "sans-serif"],
+                        "headline-lg": ["Space Grotesk", "sans-serif"],
+                        "headline-md": ["Space Grotesk", "sans-serif"],
+                        "data-mono": ["JetBrains Mono", "monospace"]
+                    },
+                    "colors": {
+                        "background": "#090b10",
+                        "surface": "#121520",
+                        "primary": "#ffffff",
+                        "on-surface-variant": "#94a3b8"
+                    }
+                }
+            }
+        }
+</script>
+</head>
+<body class="bg-[#090b10] text-slate-100 font-body min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200 relative">
+
+<!-- Ambient Background -->
+<div class="global-bg-lighting"></div>
+<div class="global-cursor-glow" id="cursor-glow"></div>
+
+<!-- Global Navbar -->
+<header class="global-navbar">
+    <div class="global-navbar-container">
+        <a href="index.html" class="global-brand">
+            <div class="global-brand-logo">⚡</div>
+            <span>CLEANDATAFLOW</span>
+            <span class="global-brand-badge">2.0</span>
+        </a>
+        <nav class="global-nav-links" id="main-nav">
+            <a href="index.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-blue-400">home</span> HOME
+            </a>
+            <a href="stocks.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-cyan-400">candlestick_chart</span> STOCKS
+            </a>
+            <a href="analysis.html" class="global-nav-link active">
+                <span class="material-symbols-outlined text-sm text-indigo-400">query_stats</span> STOCK ANALYSIS
+            </a>
+            <a href="watchlist.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-amber-400">visibility</span> WATCHLIST
+            </a>
+            <a href="indices.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-emerald-400">timeline</span> INDICES
+            </a>
+        </nav>
+        <div class="global-nav-status">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="live-time" class="live-time-display">15:18:00 IST</span>
+            <span class="text-white/30">•</span>
+            <span class="text-emerald-400 font-semibold tracking-wider">MARKET OPEN</span>
+        </div>
+    </div>
+</header>
+
+<!-- Global Market Ticker -->
+<div class="global-ticker-wrap">
+    <div class="global-ticker" id="analysis-ticker">
+        <!-- Managed by shared.js -->
+    </div>
+</div>
+
+<!-- Main Body Layout Container -->
+<main class="flex-grow w-full max-w-[1440px] mx-auto px-4 md:px-8 pt-28 pb-12 flex flex-col gap-8 relative z-10">
+
+    <!-- 1. Stock Analysis Header & Stock Search/Selector -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-white/10 pb-6">
+        <div>
+            <div class="text-xs font-mono text-indigo-400 mb-1 flex items-center gap-2">
+                <a href="index.html" class="hover:underline flex items-center gap-1">
+                    <span class="material-symbols-outlined text-xs">arrow_back</span> TERMINAL HOME
+                </a> 
+                <span>&gt;</span> 
+                <span class="text-white font-bold">9-FILTER QUANTITATIVE SURVEILLANCE</span>
+            </div>
+            <h1 class="font-heading text-3xl md:text-4xl text-white font-extrabold tracking-tight">
+                STOCK ANALYSIS
+            </h1>
+        </div>
+
+        <!-- Live Stock Search Bar & Dropdown -->
+        <div class="flex items-center gap-3 bg-slate-900/90 border border-white/10 p-2.5 rounded-lg w-full md:w-auto relative">
+            <label class="text-xs font-mono text-slate-400 uppercase tracking-wider pl-1 whitespace-nowrap">
+                SEARCH INSTRUMENT:
+            </label>
+            <div class="relative w-full md:w-80">
+                <input 
+                    type="text" 
+                    id="analysis-search-input" 
+                    oninput="handleAnalysisSearch(this.value)"
+                    onkeydown="if(event.key === 'Enter') handleAnalysisSearchSubmit(this.value)"
+                    placeholder="Type symbol (e.g. TCS, TITAN)..." 
+                    class="w-full bg-slate-950 border border-white/15 rounded px-3 py-1.5 text-sm font-mono text-cyan-400 font-bold focus:outline-none focus:border-cyan-500/50"
+                />
+                <div id="analysis-search-results" class="hidden absolute top-full left-0 right-0 mt-1 bg-slate-900 border border-white/20 rounded-md shadow-2xl z-50 max-h-60 overflow-y-auto font-mono text-xs divide-y divide-white/5">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Initial Prompt State (Shown when no stock selected) -->
+    <section id="analysis-prompt-state" class="card p-12 text-center flex flex-col items-center justify-center border border-white/10 bg-white/5 backdrop-blur-xl">
+        <span class="material-symbols-outlined text-5xl text-indigo-400 mb-3">manage_search</span>
+        <h2 class="font-heading text-2xl font-bold text-white mb-2">Select an NSE Security to Analyse</h2>
+        <p class="font-body text-slate-400 text-sm max-w-xl">
+            Type any equity symbol in the search box above or select a stock from the Screener or Watchlist to view its real-time 9-filter quantitative surveillance report.
+        </p>
+    </section>
+
+    <!-- Main Analysis Container (Hidden until stock loaded) -->
+    <div id="analysis-content-container" class="hidden flex flex-col gap-8">
+        <!-- 2. Top Stock Summary & Risk Level Banner -->
+        <section class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <!-- Stock Title & Live Price Card -->
+            <div class="md:col-span-4 card p-6 flex flex-col justify-between">
+                <div>
+                    <div class="text-xs font-mono text-slate-400 uppercase tracking-wider mb-1">SELECTED STOCK</div>
+                    <div class="font-heading text-2xl md:text-3xl font-extrabold text-white flex items-center gap-2" id="stock-name-display">
+                        ---
+                    </div>
+                    <div class="text-xs font-body text-slate-400 mt-1" id="company-full-name">
+                        ---
+                    </div>
+                    <div class="text-[11px] font-mono text-cyan-400 mt-2 flex flex-col gap-0.5" id="stock-meta-info">
+                        <!-- Sector & Benchmark Info -->
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-white/10">
+                    <div class="text-xs font-mono text-slate-400 uppercase tracking-wider mb-1">CURRENT PRICE</div>
+                    <div class="font-mono text-3xl font-extrabold text-amber-400" id="stock-price-display">
+                        ---
+                    </div>
+                </div>
+            </div>
+
+            <!-- Anomaly / Manipulation Risk Score Card -->
+            <div class="md:col-span-4 card p-6 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <span class="material-symbols-outlined text-6xl text-indigo-400">radar</span>
+                </div>
+                <div>
+                    <div class="text-xs font-mono text-slate-400 uppercase tracking-wider mb-1">
+                        ANOMALY / SURVEILLANCE RISK SCORE
+                    </div>
+                    <div class="font-mono text-4xl md:text-5xl font-extrabold text-indigo-400 mt-2" id="anomaly-score-display">
+                        ---
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-white/10 text-xs font-mono text-slate-400" id="data-completeness-display">
+                    Data Completeness: ---
+                </div>
+            </div>
+
+            <!-- Risk Score & Risk Level Card -->
+            <div class="md:col-span-4 card p-6 flex flex-col justify-between relative overflow-hidden">
+                <div>
+                    <div class="text-xs font-mono text-slate-400 uppercase tracking-wider mb-1">
+                        OVERALL RISK ASSESSMENT
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-2">
+                        <span class="font-mono text-4xl md:text-5xl font-extrabold text-white" id="risk-score-display">---</span>
+                        <span class="font-mono text-sm text-slate-400">/ 100</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                    <span class="text-xs font-mono text-slate-400 uppercase">RISK LEVEL:</span>
+                    <span id="risk-level-badge" class="px-3 py-1 rounded text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        ---
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Anomaly Detection Summary -->
+        <section class="card p-6 md:p-8 border border-white/10 bg-white/5 backdrop-blur-xl">
+            <div class="flex items-center gap-2 text-xs font-mono text-cyan-400 font-bold uppercase tracking-widest mb-2">
+                <span class="material-symbols-outlined text-base">short_text</span>
+                ANOMALY DETECTION SUMMARY
+            </div>
+            <p id="anomaly-summary-text" class="font-body text-slate-200 text-base md:text-lg leading-relaxed max-w-4xl">
+                Loading analysis summary from backend pipeline...
+            </p>
+        </section>
+
+        <!-- 3B. Real Historical Stock Price & Anomaly Graph -->
+        <section class="card p-6 border border-white/10 bg-slate-900/60 backdrop-blur-xl">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-white/10 pb-3 mb-4">
+                <div class="flex items-center gap-2 font-mono text-xs text-indigo-400 font-bold uppercase tracking-widest">
+                    <span class="material-symbols-outlined text-base">monitoring</span>
+                    HISTORICAL PRICE & SURVEILLANCE ANOMALY TREND
+                </div>
+                <!-- Timeframe Selector Buttons -->
+                <div class="flex items-center gap-1 font-mono text-[11px]">
+                    <button onclick="changeStockTimeframe('30d')" class="stock-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="30d">30D</button>
+                    <button onclick="changeStockTimeframe('3m')" class="stock-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="3m">3M</button>
+                    <button onclick="changeStockTimeframe('6m')" class="stock-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="6m">6M</button>
+                    <button onclick="changeStockTimeframe('1y')" class="stock-tf-btn px-2 py-1 rounded border border-cyan-500/50 text-cyan-300 font-bold bg-cyan-500/10 transition-all" data-tf="1y">1Y</button>
+                    <button onclick="changeStockTimeframe('3y')" class="stock-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="3y">3Y</button>
+                    <button onclick="changeStockTimeframe('5y')" class="stock-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="5y">5Y</button>
+                </div>
+            </div>
+            <div id="anomaly-chart-container" class="w-full min-h-[180px] flex items-center justify-center">
+                <span class="text-xs font-mono text-slate-500">Loading historical stock price & surveillance trend...</span>
+            </div>
+        </section>
+
+        <!-- 4 & 5 & 6. 9-Filter Analysis Cards -->
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <div class="font-mono text-xs text-indigo-400 font-bold uppercase tracking-widest">
+                        MODEL BREAKDOWN
+                    </div>
+                    <h2 class="font-heading text-2xl font-bold text-white mt-0.5">
+                        NINE-FILTER SURVEILLANCE PIPELINE
+                    </h2>
+                </div>
+                <div class="text-xs font-mono text-slate-400">
+                    MULTI-DIMENSIONAL QUANT MATRIX
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="filters-container">
+                <!-- Dynamically populated from backend /api/analysis/{symbol} -->
+            </div>
+        </section>
+
+        <!-- 7. Final Risk Assessment -->
+        <section class="card p-6 md:p-8 border border-white/10 bg-slate-900/60 backdrop-blur-xl flex flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-white/10 pb-4">
+                <div>
+                    <div class="font-mono text-xs text-indigo-400 font-bold uppercase tracking-widest">
+                        EXECUTIVE CONCLUSION
+                    </div>
+                    <h2 class="font-heading text-2xl font-bold text-white mt-0.5">
+                        FINAL RISK ASSESSMENT
+                    </h2>
+                </div>
+                <div class="flex items-center gap-4 font-mono text-xs">
+                    <div class="px-3 py-1.5 bg-white/5 border border-white/10 rounded">
+                        SCORE: <span id="final-risk-score" class="font-bold text-white">---</span>
+                    </div>
+                    <div id="final-risk-level" class="px-3 py-1.5 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        ---
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 font-mono text-xs" id="contributors-container">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- 8. Stock Briefing Section -->
+        <section class="card p-4 border border-white/10 bg-white/5 backdrop-blur-xl" id="stock-briefing-section">
+            <div id="stock-briefing-inner">
+                <!-- Dynamically populated by renderStockBriefing() -->
+            </div>
+        </section>
+    </div>
+
+</main>
+
+<!-- Global Footer -->
+<footer class="global-footer">
+    <div class="global-footer-container">
+        <div class="global-footer-text">
+            © 2026 CLEANDATAFLOW TERMINAL 2.0. PRECISION DATA SYSTEMS.
+        </div>
+        <div class="global-footer-links">
+            <a class="global-footer-link" href="index.html">TERMINAL HOME</a>
+            <a class="global-footer-link" href="stocks.html">STOCKS</a>
+            <a class="global-footer-link" href="analysis.html">STOCK ANALYSIS</a>
+            <a class="global-footer-link" href="watchlist.html">WATCHLIST</a>
+            <a class="global-footer-link" href="indices.html">INDICES</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    let searchTimer = null;
+
+    // Handle typing in stock search box
+    function handleAnalysisSearch(query) {
+        clearTimeout(searchTimer);
+        const resultsDiv = document.getElementById("analysis-search-results");
+        if (!query || query.trim().length === 0) {
+            resultsDiv.classList.add("hidden");
+            return;
+        }
+
+        searchTimer = setTimeout(async () => {
+            try {
+                const resp = await fetch(getApiUrl(`/api/stocks?q=${encodeURIComponent(query.trim())}&limit=8`));
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data.stocks && data.stocks.length > 0) {
+                        let html = "";
+                        data.stocks.forEach(st => {
+                            const safeSym = (window.escapeHTML || (x => x))(st.symbol);
+                            const safeName = (window.escapeHTML || (x => x))(st.company_name);
+                            const safeSector = (window.escapeHTML || (x => x))(st.sector || 'NSE');
+                            html += `
+                                <div onclick="selectStockForAnalysis('${safeSym}')" class="p-2.5 hover:bg-white/10 cursor-pointer flex justify-between items-center">
+                                    <div>
+                                        <span class="font-bold text-cyan-300">${safeSym}</span>
+                                        <span class="text-slate-400 text-[11px] ml-2">${safeName}</span>
+                                    </div>
+                                    <span class="text-slate-500 text-[10px]">${safeSector}</span>
+                                </div>
+                            `;
+                        });
+                        resultsDiv.innerHTML = html;
+                        resultsDiv.classList.remove("hidden");
+                        return;
+                    }
+                }
+            } catch (e) {}
+            resultsDiv.innerHTML = `<div class="p-2.5 text-slate-500 italic font-bold">NO NSE SECURITIES FOUND</div>`;
+            resultsDiv.classList.remove("hidden");
+        }, 250);
+    }
+
+    async function handleAnalysisSearchSubmit(query) {
+        if (!query || !query.trim()) return;
+        clearTimeout(searchTimer);
+        document.getElementById("analysis-search-results").classList.add("hidden");
+        const cleanInput = query.trim();
+
+        // First, try to resolve via API to handle company name input (e.g. "infosys" -> INFY)
+        try {
+            const resp = await fetch(getApiUrl(`/api/stocks?q=${encodeURIComponent(cleanInput)}&limit=1`));
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data.stocks && data.stocks.length > 0) {
+                    selectStockForAnalysis(data.stocks[0].symbol);
+                    return;
+                }
+            }
+        } catch (e) {
+            console.log("Search resolve error:", e);
+        }
+        // Fallback: try the raw input as a symbol
+        selectStockForAnalysis(cleanInput.toUpperCase());
+    }
+
+    function selectStockForAnalysis(symbol) {
+        if (!symbol) return;
+        const cleanSym = symbol.trim().toUpperCase();
+        document.getElementById("analysis-search-results").classList.add("hidden");
+        document.getElementById("analysis-search-input").value = cleanSym;
+        window.history.pushState({}, "", `analysis.html?symbol=${encodeURIComponent(cleanSym)}`);
+        loadBackendStockAnalysis(cleanSym);
+    }
+    window.selectStockForAnalysis = selectStockForAnalysis;
+    window.switchAnalysisStock = selectStockForAnalysis;
+
+    let currentStockSymbol = "TCS";
+    let currentStockTimeframe = "1y";
+
+    function changeStockTimeframe(tf) {
+        currentStockTimeframe = tf;
+        loadBackendStockAnalysis(currentStockSymbol, tf);
+    }
+
+    // Load Analysis from Backend /api/analysis/{symbol}
+    async function loadBackendStockAnalysis(symbol, timeframe = currentStockTimeframe) {
+        if (!symbol) return;
+        const cleanSym = symbol.trim().toUpperCase();
+        currentStockSymbol = cleanSym;
+        currentStockTimeframe = timeframe;
+        const promptState = document.getElementById("analysis-prompt-state");
+        const contentContainer = document.getElementById("analysis-content-container");
+
+        promptState.innerHTML = `
+            <span class="material-symbols-outlined text-5xl text-cyan-400 animate-spin mb-3">sync</span>
+            <h2 class="font-heading text-2xl font-bold text-white mb-2">Analyzing ${cleanSym}...</h2>
+            <p class="font-body text-slate-400 text-sm max-w-xl">
+                Executing 9-filter surveillance pipeline on market feeds for ${cleanSym}.
+            </p>
+        `;
+        promptState.classList.remove("hidden");
+        contentContainer.classList.add("hidden");
+
+        try {
+            // Fetch analysis and stock quote in parallel
+            const [anaResp, quoteResp] = await Promise.all([
+                fetch(getApiUrl(`/api/analysis/${encodeURIComponent(cleanSym)}?timeframe=${encodeURIComponent(timeframe)}`)),
+                fetch(getApiUrl(`/api/stock/${encodeURIComponent(cleanSym)}`)).catch(() => null)
+            ]);
+            if (anaResp.ok) {
+                const data = await anaResp.json();
+                const quoteData = quoteResp && quoteResp.ok ? await quoteResp.json().catch(() => null) : null;
+                if (data && (data.status === "COMPLETE" || data.status === "PARTIAL" || data.status === "INSUFFICIENT_DATA")) {
+                    promptState.classList.add("hidden");
+                    contentContainer.classList.remove("hidden");
+                    renderStockAnalysisData(data, quoteData);
+                    return;
+                }
+            }
+        } catch (e) {
+            console.log("Error loading stock analysis:", e);
+        }
+
+        // Check if stock exists in official NSE master
+        try {
+            const stockCheck = await fetch(getApiUrl(`/api/stock/${encodeURIComponent(cleanSym)}`));
+            if (stockCheck.status === 404) {
+                promptState.innerHTML = `
+                    <span class="material-symbols-outlined text-5xl text-rose-400 mb-3">search_off</span>
+                    <h2 class="font-heading text-2xl font-bold text-white mb-2">NSE SECURITY NOT FOUND</h2>
+                    <p class="font-body text-slate-400 text-sm max-w-xl">
+                        Symbol <span class="font-bold text-white font-mono">${cleanSym}</span> was not found in the official NSE equity directory. Please check spelling or select from Screener.
+                    </p>
+                `;
+                promptState.classList.remove("hidden");
+                return;
+            }
+        } catch (e) {}
+
+        // Error / Unavailable State
+        promptState.innerHTML = `
+            <span class="material-symbols-outlined text-5xl text-amber-400 mb-3">cloud_off</span>
+            <h2 class="font-heading text-2xl font-bold text-white mb-2">ANALYSIS DATA UNAVAILABLE</h2>
+            <p class="font-body text-slate-400 text-sm max-w-xl">
+                Unable to fetch market feeds for symbol <span class="font-bold text-white font-mono">${cleanSym}</span> to execute quantitative pipeline. Please verify symbol or try another NSE security.
+            </p>
+        `;
+        promptState.classList.remove("hidden");
+    }
+
+    function renderStockAnalysisData(data, quoteData) {
+        const sym = data.symbol || "UNKNOWN";
+        const price = data.current_price;
+        const priceDisplay = price ? `₹${price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : "UNAVAILABLE";
+        const riskRes = data.risk_analysis || {};
+
+        document.getElementById("stock-name-display").textContent = sym;
+        document.getElementById("company-full-name").textContent = data.company_name || `${sym} Equity`;
+
+        const metaEl = document.getElementById("stock-meta-info");
+        metaEl.innerHTML = `
+            <div>SECTOR: <span class="text-slate-200">${data.sector || 'UNCLASSIFIED'}</span> (${data.sector_source || 'YFINANCE'})</div>
+            <div>BENCHMARK: <span class="text-slate-200">${riskRes.benchmark_symbol || '^NSEI'}</span> (${riskRes.benchmark_type || 'BROAD_MARKET'})</div>
+        `;
+
+        document.getElementById("stock-price-display").textContent = priceDisplay;
+
+        const anomalyScore = riskRes.anomaly_score !== undefined ? `${riskRes.anomaly_score}%` : "N/A";
+        document.getElementById("anomaly-score-display").textContent = anomalyScore;
+        
+        const filtersAvail = riskRes.filters_available || 0;
+        const filtersTotal = riskRes.filters_total || 9;
+        const compPct = riskRes.data_completeness ? `${(riskRes.data_completeness * 100).toFixed(1)}%` : "N/A";
+        document.getElementById("data-completeness-display").textContent = `Data Completeness: ${filtersAvail}/${filtersTotal} Filters (${compPct})`;
+
+        const riskScore = riskRes.risk_score !== undefined ? riskRes.risk_score : "N/A";
+        document.getElementById("risk-score-display").textContent = riskScore;
+        document.getElementById("final-risk-score").textContent = `${riskScore} / 100`;
+
+        const level = riskRes.risk_level || "INSUFFICIENT_DATA";
+        const badge = document.getElementById("risk-level-badge");
+        const finalBadge = document.getElementById("final-risk-level");
+
+        let badgeStyle = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+        if (level === "LOW") badgeStyle = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+        else if (level === "HIGH") badgeStyle = "bg-orange-500/20 text-orange-300 border-orange-500/40";
+        else if (level === "CRITICAL") badgeStyle = "bg-rose-500/20 text-rose-300 border-rose-500/40";
+        else if (level === "INSUFFICIENT_DATA") badgeStyle = "bg-slate-700/50 text-slate-400 border-slate-600/50";
+
+        badge.className = `px-3 py-1 rounded text-xs font-mono font-bold border ${badgeStyle}`;
+        badge.textContent = level.replace(/_/g, " ");
+
+        finalBadge.className = `px-3 py-1.5 rounded font-bold border ${badgeStyle}`;
+        finalBadge.textContent = level.replace(/_/g, " ");
+
+        document.getElementById("anomaly-summary-text").textContent = `"${riskRes.summary || 'Pipeline assessment complete.'}"`;
+
+        // Render Stock Briefing
+        renderStockBriefing(data, quoteData);
+
+        // Render Historical Anomaly Graph
+        renderAnomalyHistoryChart(data.anomaly_history);
+
+        // Render 9 Filters
+        const filtersContainer = document.getElementById("filters-container");
+        let filtersHtml = "";
+        const filters = data.filters || {};
+
+        Object.keys(filters).forEach(key => {
+            const f = filters[key];
+            let statusClass = "bg-slate-800 text-slate-300 border-slate-700";
+            if (f.status === "PASS" || f.status === "NORMAL") statusClass = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+            else if (f.status === "FAIL" || f.status === "HIGH") statusClass = "bg-rose-500/20 text-rose-300 border-rose-500/30";
+            else if (f.status === "PARTIAL" || f.status === "ELEVATED") statusClass = "bg-amber-500/20 text-amber-300 border-amber-500/30";
+            else if (f.status === "SECTOR_SPECIFIC") statusClass = "bg-purple-500/20 text-purple-300 border-purple-500/30";
+            else if (f.status === "UNAVAILABLE" || f.status === "INSUFFICIENT DATA") statusClass = "bg-slate-700/50 text-slate-400 border-slate-600/50";
+
+            let displayVal = "UNAVAILABLE";
+            if (f.status === "SECTOR_SPECIFIC") {
+                displayVal = "N/A (FINANCIAL)";
+            } else if (f.value !== null && f.value !== undefined) {
+                if (typeof f.value === 'number') {
+                    displayVal = f.filter_id === 7 ? `Score: ${f.value}%` : f.value.toString();
+                } else {
+                    displayVal = f.value.toString();
+                }
+            }
+
+            let metricsHtml = "";
+            if (f.metrics && Object.keys(f.metrics).length > 0) {
+                metricsHtml += `<div class="mt-2 py-2 border-t border-white/5 font-mono text-[11px] grid grid-cols-2 gap-x-2 gap-y-1 text-slate-400">`;
+                for (const [mKey, mVal] of Object.entries(f.metrics)) {
+                    if (mVal !== null && mVal !== undefined) {
+                        const formattedKey = mKey.replace(/_/g, " ").toUpperCase();
+                        let valStr = typeof mVal === 'number' ? mVal.toLocaleString('en-IN') : mVal;
+                        if (mKey === 'price' || mKey === 'sma_50' || mKey === 'sma_200') {
+                            valStr = `₹${typeof mVal === 'number' ? mVal.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : mVal}`;
+                        } else if (mKey.endsWith('_pct') || mKey.endsWith('_cagr')) {
+                            valStr = `${valStr}%`;
+                        }
+                        metricsHtml += `<div><span class="text-slate-500">${formattedKey}:</span> <span class="text-slate-200 font-bold">${valStr}</span></div>`;
+                    }
+                }
+                metricsHtml += `</div>`;
+            }
+
+            let checksHtml = "";
+            if (f.checks && Object.keys(f.checks).length > 0) {
+                checksHtml += `<div class="mt-2 pt-2 border-t border-white/5 font-mono text-[10px] flex flex-wrap gap-1.5">`;
+                for (const [cKey, cVal] of Object.entries(f.checks)) {
+                    if (cVal && cVal !== "UNAVAILABLE") {
+                        const formattedCheckKey = cKey.replace(/_/g, " ").toUpperCase();
+                        const checkBadgeClass = cVal === "PASS" 
+                            ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" 
+                            : (cVal === "FAIL" ? "bg-rose-500/20 text-rose-300 border-rose-500/40" : "bg-slate-700/50 text-slate-400 border-slate-600/50");
+                        checksHtml += `<span class="px-1.5 py-0.5 rounded border ${checkBadgeClass} font-bold">${formattedCheckKey}: ${cVal}</span>`;
+                    }
+                }
+                checksHtml += `</div>`;
+            }
+
+            filtersHtml += `
+                <div class="card p-5 flex flex-col justify-between h-full border border-white/10">
+                    <div>
+                        <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/10">
+                            <span class="font-mono text-[10px] text-slate-400 font-bold">[ FILTER ${f.num || '00'} ]</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${statusClass}">
+                                ${f.status || 'UNAVAILABLE'}
+                            </span>
+                        </div>
+                        
+                        <div class="font-heading text-lg font-bold text-white mb-1">
+                            ${f.name}
+                        </div>
+
+                        <div class="font-mono text-2xl font-extrabold ${f.status === 'UNAVAILABLE' || f.status === 'SECTOR_SPECIFIC' ? 'text-slate-400' : (f.value === 'BULLISH' || f.status === 'PASS' ? 'text-emerald-400' : 'text-cyan-400')} my-2">
+                            ${displayVal}
+                        </div>
+
+                        ${metricsHtml}
+                        ${checksHtml}
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-white/10">
+                        <div class="font-mono text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">
+                            WHAT THIS MEANS
+                        </div>
+                        <p class="font-body text-slate-300 text-xs leading-relaxed">
+                            "${f.reason || f.meaning || 'Quantitative indicator measurement.'}"
+                        </p>
+                    </div>
+                </div>
+            `;
+        });
+        filtersContainer.innerHTML = filtersHtml;
+
+        // Risk Contributors Summary
+        const contribContainer = document.getElementById("contributors-container");
+        let contribHtml = "";
+        const c = data.risk_contributors || {};
+
+        const contribLabels = {
+            "market_risk": "MARKET RISK",
+            "anomaly_risk": "ANOMALY RISK",
+            "model_agreement": "MODEL AGREEMENT",
+            "sector_deviation": "SECTOR DEVIATION",
+            "data_confidence": "DATA CONFIDENCE"
+        };
+
+        Object.keys(contribLabels).forEach(k => {
+            contribHtml += `
+                <div class="p-3 bg-white/5 border border-white/10 rounded flex flex-col justify-between">
+                    <span class="text-slate-400 text-[10px] font-bold">${contribLabels[k]}</span>
+                    <span class="text-white font-bold text-sm mt-1">${c[k] || 'N/A'}</span>
+                </div>
+            `;
+        });
+        contribContainer.innerHTML = contribHtml;
+
+    }
+
+    function renderStockBriefing(data, quoteData) {
+        const el = document.getElementById("stock-briefing-inner");
+        if (!el) return;
+
+        const sym = data.symbol || "—";
+        const companyName = data.company_name || (quoteData && quoteData.company_name) || sym;
+        const sector = data.sector || (quoteData && quoteData.sector) || "N/A";
+        const industry = data.industry || (quoteData && quoteData.industry) || "N/A";
+
+        // Price from analysis response (already available)
+        const price = data.current_price;
+        const priceStr = price ? `₹${price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : "N/A";
+
+        // Change & additional fields from parallel stock quote fetch
+        let changePct = null, changeAbs = null, prevClose = null, volume = null, mktStatus = null;
+        if (quoteData && quoteData.data_status === "LATEST_AVAILABLE") {
+            changePct = quoteData.change_pct;
+            changeAbs = quoteData.change;
+            prevClose = quoteData.previous_close;
+            volume = quoteData.volume;
+        }
+
+        const changePctStr = changePct !== null ? `${changePct >= 0 ? '+' : ''}${changePct.toFixed(2)}%` : "N/A";
+        const changeAbsStr = changeAbs !== null ? `${changeAbs >= 0 ? '+' : ''}₹${Math.abs(changeAbs).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : "";
+        const changePosNeg = changePct !== null ? (changePct >= 0 ? "text-emerald-400" : "text-rose-400") : "text-slate-400";
+
+        // 52-week range from anomaly history (already in the analysis payload, no extra call)
+        let rangeStr = "N/A";
+        const hist = data.anomaly_history;
+        if (hist && hist.prices && hist.prices.length > 0) {
+            const lo = Math.min(...hist.prices);
+            const hi = Math.max(...hist.prices);
+            rangeStr = `₹${lo.toLocaleString('en-IN', { maximumFractionDigits: 0 })} – ₹${hi.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+        }
+
+        // Market status from shared.js / data timestamp
+        const now = new Date();
+        const istHour = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })).getHours();
+        const istMin = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })).getMinutes();
+        const istDay = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })).getDay();
+        const inSession = istDay >= 1 && istDay <= 5 && (istHour > 9 || (istHour === 9 && istMin >= 15)) && (istHour < 15 || (istHour === 15 && istMin <= 30));
+        const mktBadge = inSession
+            ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">MARKET OPEN</span>`
+            : `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-700/50 text-slate-400 border border-slate-600/40">MARKET CLOSED</span>`;
+
+        el.innerHTML = `
+            <div class="flex flex-col gap-3">
+                <!-- Header row -->
+                <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-3">
+                    <div>
+                        <div class="flex items-center gap-2 font-mono text-[10px] text-indigo-400 font-bold uppercase tracking-widest mb-1">
+                            <span class="material-symbols-outlined text-sm">info</span>
+                            STOCK BRIEFING
+                        </div>
+                        <div class="font-heading text-base font-extrabold text-white">${companyName}</div>
+                        <div class="font-mono text-[11px] text-slate-400 mt-0.5">
+                            <span class="text-cyan-400 font-bold">${sym}</span>
+                            ${sector !== 'N/A' ? ` · <span class="text-slate-300">${sector}</span>` : ''}
+                            ${industry !== 'N/A' ? ` · <span class="text-slate-400">${industry}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="font-mono text-xl font-extrabold text-amber-400">${priceStr}</div>
+                        <div class="font-mono text-sm font-bold ${changePosNeg}">${changePctStr} ${changeAbsStr}</div>
+                    </div>
+                </div>
+
+                <!-- Key snapshot grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-[11px]">
+                    <div class="bg-white/5 border border-white/10 rounded p-2.5">
+                        <div class="text-slate-500 text-[10px] font-bold uppercase tracking-wide mb-1">SECTOR</div>
+                        <div class="text-slate-200 font-bold">${sector}</div>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded p-2.5">
+                        <div class="text-slate-500 text-[10px] font-bold uppercase tracking-wide mb-1">INDUSTRY</div>
+                        <div class="text-slate-200 font-bold">${industry}</div>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded p-2.5">
+                        <div class="text-slate-500 text-[10px] font-bold uppercase tracking-wide mb-1">1Y PRICE RANGE</div>
+                        <div class="text-slate-200 font-bold">${rangeStr}</div>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded p-2.5">
+                        <div class="text-slate-500 text-[10px] font-bold uppercase tracking-wide mb-1">MARKET STATUS</div>
+                        <div class="mt-0.5">${mktBadge}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderAnomalyHistoryChart(hist) {
+        const container = document.getElementById("anomaly-chart-container");
+        if (!container) return;
+
+        // Highlight active timeframe button
+        document.querySelectorAll(".stock-tf-btn").forEach(btn => {
+            if (btn.dataset.tf === currentStockTimeframe.toLowerCase()) {
+                btn.className = "stock-tf-btn px-2 py-1 rounded border border-cyan-500/50 text-cyan-300 font-bold bg-cyan-500/10 transition-all";
+            } else {
+                btn.className = "stock-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all";
+            }
+        });
+
+        if (!hist || hist.status !== "AVAILABLE" || !hist.timestamps || hist.timestamps.length === 0) {
+            container.innerHTML = `
+                <div class="p-6 text-center text-slate-500 font-mono text-xs">
+                    HISTORICAL PRICE DATA UNAVAILABLE FOR TIMEFRAME (${currentStockTimeframe.toUpperCase()})<br/>
+                    <span class="text-[10px] text-slate-600 mt-1 block">Insufficient historical market observations available.</span>
+                </div>
+            `;
+            return;
+        }
+
+        const timestamps = hist.timestamps;
+        const prices = hist.prices || [];
+        const scores = hist.scores || [];
+        const threshold = hist.threshold || 60.0;
+        const anomaliesCount = hist.anomalies_count || scores.filter(s => s >= threshold).length;
+
+        if (prices.length === 0) {
+            container.innerHTML = `<div class="p-6 text-center text-slate-500 font-mono text-xs">PRICE HISTORY UNAVAILABLE</div>`;
+            return;
+        }
+
+        // 1. Dynamic Y-Axis Scale: Actual Stock Prices (INR / ₹)
+        const minP = Math.min(...prices);
+        const maxP = Math.max(...prices);
+        const rawSpan = (maxP - minP) || (minP * 0.05) || 10;
+        const padSpan = rawSpan * 0.08;
+        const yMin = Math.max(0, minP - padSpan);
+        const yMax = maxP + padSpan;
+        const ySpan = (yMax - yMin) || 1;
+        const yMid = (yMin + yMax) / 2;
+
+        const width = 800;
+        const height = 220;
+        const padL = 70, padR = 25, padT = 20, padB = 30;
+        const chartW = width - padL - padR;
+        const chartH = height - padT - padB;
+
+        let points = [];
+        let dotsHtml = "";
+        let anomalyMarkersHtml = "";
+
+        for (let i = 0; i < prices.length; i++) {
+            const x = padL + (i / Math.max(1, prices.length - 1)) * chartW;
+            const y = padT + chartH - ((prices[i] - yMin) / ySpan) * chartH;
+            points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+
+            const isAnomaly = scores[i] >= threshold;
+            if (isAnomaly) {
+                anomalyMarkersHtml += `
+                    <g class="anomaly-marker-group cursor-pointer" data-idx="${i}">
+                        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#f43f5e" fill-opacity="0.3" class="animate-ping"/>
+                        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#f43f5e" stroke="#ffffff" stroke-width="1.5"/>
+                    </g>
+                `;
+            } else {
+                dotsHtml += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#38bdf8"/>`;
+            }
+        }
+
+        const isPosTrend = prices[prices.length - 1] >= prices[0];
+        const strokeColor = isPosTrend ? "#38bdf8" : "#f43f5e";
+        const pathD = "M " + points.join(" L ");
+        const areaD = `M ${padL},${padT + chartH} L ` + points.join(" L ") + ` L ${padL + chartW},${padT + chartH} Z`;
+
+        const legendNote = anomaliesCount > 0 
+            ? `<span class="text-rose-400 font-bold">${anomaliesCount} Anomaly Event(s) Detected (Score &ge; ${threshold.toFixed(1)})</span>` 
+            : `<span class="text-slate-400">No anomaly events in this period (Threshold ${threshold.toFixed(1)})</span>`;
+
+        const lastPrice = prices[prices.length - 1];
+        const lastScore = scores[scores.length - 1];
+        const lastDate = timestamps[timestamps.length - 1];
+
+        container.innerHTML = `
+            <div class="w-full flex flex-col gap-3">
+                <!-- Interactive Hover Tooltip Info Banner -->
+                <div id="anomaly-tooltip-card" class="p-2.5 bg-slate-950 border border-white/10 rounded flex flex-wrap justify-between items-center font-mono text-xs text-slate-300">
+                    <div class="flex items-center gap-4">
+                        <span class="text-slate-400">DATE: <strong id="tt-date" class="text-white">${lastDate || '---'}</strong></span>
+                        <span class="text-slate-400">STOCK PRICE: <strong id="tt-price" class="text-white">₹${lastPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-slate-400">SURVEILLANCE SCORE: <strong id="tt-score" class="text-cyan-300">${lastScore || '0'} / 100</strong></span>
+                        <span id="tt-badge" class="px-2 py-0.5 rounded font-bold text-[10px] ${lastScore >= threshold ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}">
+                            ${lastScore >= threshold ? 'ANOMALY DETECTED' : 'NORMAL OBSERVATION'}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- SVG Real Price & Anomaly Chart -->
+                <div class="w-full overflow-x-auto relative">
+                    <svg id="anomaly-svg" viewBox="0 0 ${width} ${height}" class="w-full h-auto min-w-[600px] select-none cursor-crosshair">
+                        <!-- Grid Lines -->
+                        <line x1="${padL}" y1="${padT}" x2="${padL + chartW}" y2="${padT}" stroke="#334155" stroke-dasharray="3,3" stroke-opacity="0.4"/>
+                        <line x1="${padL}" y1="${padT + chartH * 0.5}" x2="${padL + chartW}" y2="${padT + chartH * 0.5}" stroke="#334155" stroke-dasharray="3,3" stroke-opacity="0.4"/>
+                        <line x1="${padL}" y1="${padT + chartH}" x2="${padL + chartW}" y2="${padT + chartH}" stroke="#475569" stroke-width="1"/>
+
+                        <!-- Gradient Area & Price Line -->
+                        <defs>
+                            <linearGradient id="priceGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.3"/>
+                                <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="${areaD}" fill="url(#priceGrad)"/>
+                        <path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linejoin="round"/>
+                        ${dotsHtml}
+                        ${anomalyMarkersHtml}
+
+                        <!-- Dynamic Interactive Crosshair & Cursor Dot -->
+                        <line id="anomaly-crosshair" x1="0" y1="${padT}" x2="0" y2="${padT + chartH}" stroke="#a855f7" stroke-dasharray="3,3" stroke-width="1.5" style="display: none;"/>
+                        <circle id="anomaly-hover-dot" r="6" fill="#a855f7" stroke="#ffffff" stroke-width="2" style="display: none;"/>
+
+                        <!-- Dynamic Y-Axis Price Labels (Actual Stock Price in INR) -->
+                        <text x="5" y="${padT + 4}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">₹${yMax.toLocaleString('en-IN', { maximumFractionDigits: 1 })}</text>
+                        <text x="5" y="${padT + chartH * 0.5 + 3}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">₹${yMid.toLocaleString('en-IN', { maximumFractionDigits: 1 })}</text>
+                        <text x="5" y="${padT + chartH + 3}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">₹${yMin.toLocaleString('en-IN', { maximumFractionDigits: 1 })}</text>
+
+                        <!-- X-Axis Date Range Labels -->
+                        <text x="${padL}" y="${height - 5}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">${timestamps[0] || ''}</text>
+                        <text x="${padL + chartW}" y="${height - 5}" text-anchor="end" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">${timestamps[timestamps.length - 1] || ''}</text>
+                    </svg>
+                </div>
+
+                <!-- Graph Legend -->
+                <div class="flex flex-wrap items-center justify-between gap-4 font-mono text-xs pt-2 border-t border-white/10 text-slate-400">
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Price Observation (₹)
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-rose-500 border border-white"></span> Anomaly Event (Score &ge; ${threshold.toFixed(1)})
+                        </span>
+                    </div>
+                    <div>
+                        ${legendNote}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Interactive Crosshair & Tooltip Mouse Handler
+        const svg = document.getElementById("anomaly-svg");
+        const crosshair = document.getElementById("anomaly-crosshair");
+        const hoverDot = document.getElementById("anomaly-hover-dot");
+        const ttDate = document.getElementById("tt-date");
+        const ttPrice = document.getElementById("tt-price");
+        const ttScore = document.getElementById("tt-score");
+        const ttBadge = document.getElementById("tt-badge");
+
+        function updateHoverState(evt) {
+            const rect = svg.getBoundingClientRect();
+            const mouseX = evt.clientX - rect.left;
+            const svgX = (mouseX / rect.width) * width;
+
+            if (svgX < padL || svgX > padL + chartW) {
+                crosshair.style.display = "none";
+                hoverDot.style.display = "none";
+                return;
+            }
+
+            const pct = (svgX - padL) / chartW;
+            const idx = Math.min(prices.length - 1, Math.max(0, Math.round(pct * (prices.length - 1))));
+
+            const ptX = padL + (idx / Math.max(1, prices.length - 1)) * chartW;
+            const ptY = padT + chartH - ((prices[idx] - yMin) / ySpan) * chartH;
+
+            crosshair.setAttribute("x1", ptX);
+            crosshair.setAttribute("x2", ptX);
+            crosshair.style.display = "block";
+
+            hoverDot.setAttribute("cx", ptX);
+            hoverDot.setAttribute("cy", ptY);
+            hoverDot.style.display = "block";
+
+            const isAnom = scores[idx] >= threshold;
+            if (ttDate) ttDate.textContent = timestamps[idx] || '---';
+            if (ttPrice) ttPrice.textContent = `₹${prices[idx].toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+            if (ttScore) ttScore.textContent = `${scores[idx]} / 100`;
+            if (ttBadge) {
+                ttBadge.textContent = isAnom ? 'ANOMALY DETECTED' : 'NORMAL OBSERVATION';
+                ttBadge.className = `px-2 py-0.5 rounded font-bold text-[10px] ${isAnom ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}`;
+            }
+        }
+
+        if (svg) {
+            svg.addEventListener("mousemove", updateHoverState);
+            svg.addEventListener("mouseleave", () => {
+                if (crosshair) crosshair.style.display = "none";
+                if (hoverDot) hoverDot.style.display = "none";
+            });
+        }
+    }
+
+
+
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        const sym = params.get("symbol");
+        if (sym && sym.trim()) {
+            document.getElementById("analysis-search-input").value = sym.trim();
+            loadBackendStockAnalysis(sym.trim());
+        }
+    });
+</script>
+</body>
+</html>

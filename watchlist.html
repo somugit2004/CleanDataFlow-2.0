@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>CLEANDATAFLOW 2.0 - Watchlist Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="shared.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="shared.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "fontFamily": {
+                        "heading": ["Space Grotesk", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"],
+                        "label-caps": ["Space Grotesk", "sans-serif"],
+                        "display-lg": ["Space Grotesk", "sans-serif"],
+                        "body-lg": ["Inter", "sans-serif"],
+                        "body-md": ["Inter", "sans-serif"],
+                        "headline-lg": ["Space Grotesk", "sans-serif"],
+                        "headline-md": ["Space Grotesk", "sans-serif"],
+                        "data-mono": ["JetBrains Mono", "monospace"]
+                    },
+                    "colors": {
+                        "background": "#090b10",
+                        "surface": "#121520",
+                        "primary": "#ffffff",
+                        "on-surface-variant": "#94a3b8"
+                    }
+                }
+            }
+        }
+</script>
+</head>
+<body class="bg-[#090b10] text-slate-100 font-body min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200 relative">
+
+<!-- Ambient Background -->
+<div class="global-bg-lighting"></div>
+<div class="global-cursor-glow" id="cursor-glow"></div>
+
+<!-- Global Navbar -->
+<header class="global-navbar">
+    <div class="global-navbar-container">
+        <a href="index.html" class="global-brand">
+            <div class="global-brand-logo">⚡</div>
+            <span>CLEANDATAFLOW</span>
+            <span class="global-brand-badge">2.0</span>
+        </a>
+        <nav class="global-nav-links" id="main-nav">
+            <a href="index.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-blue-400">home</span> HOME
+            </a>
+            <a href="stocks.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-cyan-400">candlestick_chart</span> STOCKS
+            </a>
+            <a href="analysis.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-indigo-400">query_stats</span> STOCK ANALYSIS
+            </a>
+            <a href="watchlist.html" class="global-nav-link active">
+                <span class="material-symbols-outlined text-sm text-amber-400">visibility</span> WATCHLIST
+            </a>
+            <a href="indices.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-emerald-400">timeline</span> INDICES
+            </a>
+        </nav>
+        <div class="global-nav-status">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="live-time" class="live-time-display">15:18:00 IST</span>
+            <span class="text-white/30">•</span>
+            <span class="text-emerald-400 font-semibold tracking-wider">MARKET OPEN</span>
+        </div>
+    </div>
+</header>
+
+<!-- Global Market Ticker Tape -->
+<div class="global-ticker-wrap">
+    <div class="global-ticker" id="watchlist-ticker">
+        <!-- Filled dynamically by shared.js -->
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<main class="flex-grow w-full max-w-[1440px] mx-auto px-4 md:px-8 pt-28 pb-12 flex flex-col gap-8 relative z-10">
+
+    <!-- Top Header & Search/Add Controls -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-white/10 pb-6">
+        <div>
+            <div class="text-xs font-mono text-cyan-400 mb-1 flex items-center gap-2">
+                <a href="index.html" class="hover:underline flex items-center gap-1">
+                    <span class="material-symbols-outlined text-xs">arrow_back</span> TERMINAL HOME
+                </a> 
+                <span>&gt;</span> 
+                <span class="text-white font-bold">ACTIVE MARKET MONITOR</span>
+            </div>
+            <h1 class="font-heading text-3xl md:text-4xl text-white font-extrabold tracking-tight flex items-center gap-3">
+                WATCHLIST
+            </h1>
+            <p class="font-body text-slate-400 text-sm mt-1 max-w-2xl">
+                Monitor selected assets, track live quotes from the backend NSE market feed, and launch 9-filter surveillance.
+            </p>
+        </div>
+
+        <!-- Controls: Add Security Search Input -->
+        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <button onclick="openAddAssetModal()" class="btn-primary shadow-lg shadow-cyan-500/10 flex items-center gap-1 text-xs py-2 px-4">
+                <span class="material-symbols-outlined text-base">add</span> + ADD ASSET TO WATCHLIST
+            </button>
+        </div>
+    </header>
+
+    <!-- Summary Cards Grid -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Watchlist Size Card -->
+        <div class="card p-5 flex items-center justify-between">
+            <div>
+                <div class="font-mono text-xs text-slate-400 uppercase tracking-wider mb-1">WATCHLIST SIZE</div>
+                <div id="stat-size" class="font-heading text-2xl font-bold text-white">0 ASSETS</div>
+            </div>
+            <div class="w-10 h-10 rounded bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                <span class="material-symbols-outlined">format_list_bulleted</span>
+            </div>
+        </div>
+
+        <!-- Top Gainer Card -->
+        <div class="card p-5 flex items-center justify-between">
+            <div>
+                <div class="font-mono text-xs text-slate-400 uppercase tracking-wider mb-1">TOP GAINER</div>
+                <div id="stat-gainer" class="font-mono text-xl font-bold text-emerald-400">---</div>
+            </div>
+            <div class="w-10 h-10 rounded bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <span class="material-symbols-outlined">trending_up</span>
+            </div>
+        </div>
+
+        <!-- Top Loser Card -->
+        <div class="card p-5 flex items-center justify-between">
+            <div>
+                <div class="font-mono text-xs text-slate-400 uppercase tracking-wider mb-1">TOP LOSER</div>
+                <div id="stat-loser" class="font-mono text-xl font-bold text-rose-400">---</div>
+            </div>
+            <div class="w-10 h-10 rounded bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                <span class="material-symbols-outlined">trending_down</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Watchlist Table Panel -->
+    <section class="glass-panel overflow-hidden border border-white/10 rounded-lg shadow-xl">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse" id="watchlist-table">
+                <thead>
+                    <tr class="border-b border-white/10 bg-white/5 font-mono text-xs text-slate-400 uppercase tracking-wider">
+                        <th class="py-3.5 px-4">SYMBOL</th>
+                        <th class="py-3.5 px-4">COMPANY NAME</th>
+                        <th class="py-3.5 px-4 text-right">PRICE (INR)</th>
+                        <th class="py-3.5 px-4 text-right">CHANGE</th>
+                        <th class="py-3.5 px-4 text-right">CHANGE %</th>
+                        <th class="py-3.5 px-4 text-center">DATA STATUS</th>
+                        <th class="py-3.5 px-4 text-center">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="watchlist-tbody" class="divide-y divide-white/5 font-mono text-xs">
+                    <!-- Loaded dynamically from backend API -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden p-12 text-center flex-col items-center justify-center">
+            <span class="material-symbols-outlined text-4xl text-slate-600 mb-2">visibility_off</span>
+            <div class="font-heading text-lg text-slate-300 font-bold">Watchlist Empty</div>
+            <p class="text-xs text-slate-500 mt-1 mb-4">You have not added any securities to your watchlist yet.</p>
+            <button onclick="openAddAssetModal()" class="px-4 py-2 bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 rounded font-mono text-xs hover:bg-cyan-500 hover:text-black transition-all">
+                + Add Security to Watchlist
+            </button>
+        </div>
+    </section>
+
+</main>
+
+<!-- Add Asset Glass Modal -->
+<div id="add-asset-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 transition-all duration-300">
+    <div class="glass-panel bg-slate-900/95 border border-white/20 rounded-xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center px-6 py-4 border-b border-white/10 bg-white/5">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                    <span class="material-symbols-outlined">add_chart</span>
+                </div>
+                <h3 class="font-heading text-lg font-bold text-white">ADD ASSET TO WATCHLIST</h3>
+            </div>
+            <button onclick="closeAddAssetModal()" class="text-slate-400 hover:text-white w-8 h-8 rounded-full flex items-center justify-center transition-all">
+                <span class="material-symbols-outlined text-lg">close</span>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-6 space-y-4 font-body">
+            <div>
+                <label class="block text-xs font-mono text-slate-300 uppercase tracking-wider mb-2">
+                    SEARCH NSE SECURITY (2,000+ EQUITIES)
+                </label>
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        id="modal-search-input"
+                        oninput="handleModalSearch(this.value)"
+                        placeholder="Type symbol or company (e.g. TITAN, TCS)..." 
+                        class="w-full bg-slate-950 border border-white/15 rounded-md px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-cyan-500/50"
+                    />
+                    <div id="modal-search-results" class="hidden absolute top-full left-0 right-0 mt-1 bg-slate-900 border border-white/20 rounded-md shadow-2xl z-50 max-h-48 overflow-y-auto font-mono text-xs divide-y divide-white/5">
+                    </div>
+                </div>
+            </div>
+
+            <div id="selected-modal-symbol-box" class="hidden p-3 bg-cyan-500/10 border border-cyan-500/30 rounded font-mono text-xs text-cyan-300 flex justify-between items-center">
+                <span>Selected: <strong id="selected-modal-symbol-name">---</strong></span>
+                <span class="text-[10px] text-emerald-400 font-bold">READY TO ADD</span>
+            </div>
+
+            <div class="p-3 bg-white/5 border border-white/10 rounded text-xs text-slate-400 space-y-1 font-mono">
+                <div class="text-cyan-400 font-bold">INFO:</div>
+                <div>Watchlist symbols are saved locally. Prices and quotes are fetched directly from the backend yfinance provider.</div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t border-white/10 bg-white/5 flex justify-end gap-3 font-mono text-xs">
+            <button onclick="closeAddAssetModal()" class="px-4 py-2 bg-white/10 text-white rounded hover:bg-white/20 transition-all">
+                CANCEL
+            </button>
+            <button onclick="addSelectedStockToWatchlist()" class="px-4 py-2 bg-cyan-500 text-black font-bold rounded hover:bg-cyan-400 transition-all">
+                + ADD TO WATCHLIST
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Global Footer -->
+<footer class="global-footer">
+    <div class="global-footer-container">
+        <div class="global-footer-text">
+            © 2026 CLEANDATAFLOW TERMINAL 2.0. PRECISION DATA SYSTEMS.
+        </div>
+        <div class="global-footer-links">
+            <a class="global-footer-link" href="index.html">TERMINAL HOME</a>
+            <a class="global-footer-link" href="stocks.html">STOCKS</a>
+            <a class="global-footer-link" href="analysis.html">STOCK ANALYSIS</a>
+            <a class="global-footer-link" href="watchlist.html">WATCHLIST</a>
+            <a class="global-footer-link" href="indices.html">INDICES</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const WATCHLIST_STORAGE_KEY = "cleandataflow_watchlist_symbols";
+    const DEFAULT_INITIAL_SYMBOLS = ["RELIANCE", "TCS", "INFY", "HDFCBANK", "TATAMOTORS"];
+    let watchlistQuotesData = [];
+    let modalSelectedSymbol = null;
+    let modalSearchTimer = null;
+
+    function getSavedWatchlistSymbols() {
+        try {
+            const raw = localStorage.getItem(WATCHLIST_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+            }
+        } catch (e) {}
+        return DEFAULT_INITIAL_SYMBOLS;
+    }
+
+    function saveWatchlistSymbols(symbols) {
+        try {
+            localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(symbols));
+        } catch (e) {}
+    }
+
+    async function fetchWatchlistQuotes() {
+        const symbols = getSavedWatchlistSymbols();
+        const tbody = document.getElementById("watchlist-tbody");
+        const emptyState = document.getElementById("empty-state");
+
+        document.getElementById("stat-size").textContent = `${symbols.length} ASSETS`;
+
+        if (symbols.length === 0) {
+            watchlistQuotesData = [];
+            tbody.innerHTML = "";
+            emptyState.classList.remove("hidden");
+            emptyState.classList.add("flex");
+            document.getElementById("stat-gainer").textContent = "NONE";
+            document.getElementById("stat-loser").textContent = "NONE";
+            return;
+        }
+
+        emptyState.classList.add("hidden");
+        emptyState.classList.remove("flex");
+
+        try {
+            const symStr = symbols.join(",");
+            const resp = await fetch(getApiUrl(`/api/watchlist/quotes?symbols=${encodeURIComponent(symStr)}`));
+            if (resp.ok) {
+                const res = await resp.json();
+                if (res.watchlist) {
+                    watchlistQuotesData = res.watchlist;
+                    renderWatchlistUI();
+                    return;
+                }
+            }
+        } catch (e) {
+            console.log("Error fetching watchlist quotes:", e);
+        }
+
+        // Render basic fallback rows without fake prices
+        watchlistQuotesData = symbols.map(sym => ({
+            symbol: sym,
+            company_name: `${sym} Equity`,
+            price: null,
+            change: null,
+            change_pct: null,
+            status: "DATA UNAVAILABLE"
+        }));
+        renderWatchlistUI();
+    }
+
+    function renderWatchlistUI() {
+        const tbody = document.getElementById("watchlist-tbody");
+        if (!tbody) return;
+
+        let html = "";
+        let validGainers = [];
+
+        watchlistQuotesData.forEach(item => {
+            const sym = item.symbol;
+            const hasPrice = item.price !== null && item.price !== undefined && item.price > 0;
+            const priceDisplay = hasPrice ? `₹${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : `<span class="text-slate-500">PRICE UNAVAILABLE</span>`;
+            
+            const isPos = (item.change_pct || 0) >= 0;
+            const changeClass = isPos ? "text-emerald-400" : "text-rose-400";
+            const changeDisplay = hasPrice ? `${isPos ? '+' : ''}₹${Math.abs(item.change || 0).toFixed(2)}` : "—";
+            const changePctDisplay = hasPrice ? `${isPos ? '+' : ''}${(item.change_pct || 0).toFixed(2)}%` : "—";
+            const statusBadge = hasPrice ? `<span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">LATEST_AVAILABLE</span>` : `<span class="px-2 py-0.5 rounded text-[10px] bg-slate-700/50 text-slate-400 border border-slate-600/50">UNAVAILABLE</span>`;
+
+            if (hasPrice) {
+                validGainers.push({ symbol: sym, changePct: item.change_pct || 0 });
+            }
+
+            html += `
+                <tr class="hover:bg-white/5 transition-colors cursor-pointer" onclick="goToAnalysis('${sym}')">
+                    <td class="py-3.5 px-4 font-bold text-white flex items-center gap-2 font-mono">
+                        <span class="w-1.5 h-1.5 rounded-full ${hasPrice ? (isPos ? 'bg-emerald-400' : 'bg-rose-400') : 'bg-slate-500'}"></span>
+                        ${sym}
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-300 font-body">${item.company_name || sym}</td>
+                    <td class="py-3.5 px-4 text-right font-bold text-white font-mono">${priceDisplay}</td>
+                    <td class="py-3.5 px-4 text-right font-mono ${changeClass}">${changeDisplay}</td>
+                    <td class="py-3.5 px-4 text-right font-bold font-mono ${changeClass}">${changePctDisplay}</td>
+                    <td class="py-3.5 px-4 text-center font-mono">${statusBadge}</td>
+                    <td class="py-3.5 px-4 text-center font-mono" onclick="event.stopPropagation();">
+                        <div class="flex items-center justify-center gap-2">
+                            <button onclick="goToAnalysis('${sym}')" class="p-1.5 text-slate-400 hover:text-cyan-400 transition-colors" title="View 9-Filter Analysis">
+                                <span class="material-symbols-outlined text-base">query_stats</span>
+                            </button>
+                            <button onclick="removeSymbolFromWatchlist('${sym}')" class="p-1.5 text-slate-400 hover:text-rose-400 transition-colors" title="Remove from Watchlist">
+                                <span class="material-symbols-outlined text-base">delete</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tbody.innerHTML = html;
+
+        // Update Top Gainer & Loser Stats
+        if (validGainers.length > 0) {
+            validGainers.sort((a, b) => b.changePct - a.changePct);
+            const g = validGainers[0];
+            const l = validGainers[validGainers.length - 1];
+            document.getElementById("stat-gainer").textContent = `${g.symbol} ${g.changePct >= 0 ? '+' : ''}${g.changePct.toFixed(2)}%`;
+            document.getElementById("stat-loser").textContent = `${l.symbol} ${l.changePct >= 0 ? '+' : ''}${l.changePct.toFixed(2)}%`;
+        } else {
+            document.getElementById("stat-gainer").textContent = "NONE";
+            document.getElementById("stat-loser").textContent = "NONE";
+        }
+    }
+
+    function openAddAssetModal() {
+        modalSelectedSymbol = null;
+        document.getElementById("modal-search-input").value = "";
+        document.getElementById("modal-search-results").classList.add("hidden");
+        document.getElementById("selected-modal-symbol-box").classList.add("hidden");
+        document.getElementById("add-asset-modal").classList.remove("hidden");
+    }
+
+    function closeAddAssetModal() {
+        document.getElementById("add-asset-modal").classList.add("hidden");
+    }
+
+    function handleModalSearch(query) {
+        clearTimeout(modalSearchTimer);
+        const resultsDiv = document.getElementById("modal-search-results");
+        if (!query || query.trim().length === 0) {
+            resultsDiv.classList.add("hidden");
+            return;
+        }
+
+        modalSearchTimer = setTimeout(async () => {
+            try {
+                const resp = await fetch(getApiUrl(`/api/stocks?q=${encodeURIComponent(query.trim())}&limit=8`));
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data.stocks && data.stocks.length > 0) {
+                        let html = "";
+                        data.stocks.forEach(st => {
+                            html += `
+                                <div onclick="selectModalSymbol('${st.symbol}', '${st.company_name}')" class="p-2.5 hover:bg-white/10 cursor-pointer flex justify-between items-center">
+                                    <div>
+                                        <span class="font-bold text-cyan-300">${st.symbol}</span>
+                                        <span class="text-slate-400 text-[11px] ml-2">${st.company_name}</span>
+                                    </div>
+                                    <span class="text-slate-500 text-[10px]">${st.sector || 'NSE'}</span>
+                                </div>
+                            `;
+                        });
+                        resultsDiv.innerHTML = html;
+                        resultsDiv.classList.remove("hidden");
+                        return;
+                    }
+                }
+            } catch (e) {}
+            resultsDiv.innerHTML = `<div class="p-2.5 text-slate-500 italic">No matching securities found</div>`;
+            resultsDiv.classList.remove("hidden");
+        }, 250);
+    }
+
+    function selectModalSymbol(symbol, companyName) {
+        modalSelectedSymbol = symbol;
+        document.getElementById("modal-search-results").classList.add("hidden");
+        document.getElementById("modal-search-input").value = symbol;
+        document.getElementById("selected-modal-symbol-name").textContent = `${symbol} — ${companyName}`;
+        document.getElementById("selected-modal-symbol-box").classList.remove("hidden");
+    }
+
+    function addSelectedStockToWatchlist() {
+        const symInput = document.getElementById("modal-search-input").value.trim().toUpperCase();
+        const symbolToAdd = modalSelectedSymbol || symInput;
+
+        if (!symbolToAdd) {
+            alert("Please search and select an NSE security to add.");
+            return;
+        }
+
+        let currentSymbols = getSavedWatchlistSymbols();
+        if (currentSymbols.includes(symbolToAdd)) {
+            alert(`${symbolToAdd} is already in your Watchlist!`);
+            closeAddAssetModal();
+            return;
+        }
+
+        currentSymbols.push(symbolToAdd);
+        saveWatchlistSymbols(currentSymbols);
+        closeAddAssetModal();
+        fetchWatchlistQuotes();
+    }
+
+    function removeSymbolFromWatchlist(symbol) {
+        let currentSymbols = getSavedWatchlistSymbols();
+        currentSymbols = currentSymbols.filter(s => s !== symbol);
+        saveWatchlistSymbols(currentSymbols);
+        fetchWatchlistQuotes();
+    }
+
+    function goToAnalysis(symbol) {
+        window.location.href = `analysis.html?symbol=${encodeURIComponent(symbol)}`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        fetchWatchlistQuotes();
+        setInterval(fetchWatchlistQuotes, 30000);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CLEANDATAFLOW 2.0 - Indices & Market Research</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="shared.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="shared.js"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "fontFamily": {
+                "heading": ["Space Grotesk", "sans-serif"],
+                "body": ["Inter", "sans-serif"],
+                "mono": ["JetBrains Mono", "monospace"],
+                "label-caps": ["Space Grotesk", "sans-serif"],
+                "display-lg": ["Space Grotesk", "sans-serif"],
+                "body-lg": ["Inter", "sans-serif"],
+                "body-md": ["Inter", "sans-serif"],
+                "headline-lg": ["Space Grotesk", "sans-serif"],
+                "headline-md": ["Space Grotesk", "sans-serif"],
+                "data-mono": ["JetBrains Mono", "monospace"]
+        },
+        "colors": {
+                "background": "#090b10",
+                "surface": "#121520",
+                "primary": "#ffffff",
+                "on-surface-variant": "#94a3b8"
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-[#090b10] text-slate-100 font-body min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200 relative">
+
+<!-- Ambient Background -->
+<div class="global-bg-lighting"></div>
+<div class="global-cursor-glow" id="cursor-glow"></div>
+
+<!-- Global Navbar -->
+<header class="global-navbar">
+    <div class="global-navbar-container">
+        <a href="index.html" class="global-brand">
+            <div class="global-brand-logo">⚡</div>
+            <span>CLEANDATAFLOW</span>
+            <span class="global-brand-badge">2.0</span>
+        </a>
+        <nav class="global-nav-links" id="main-nav">
+            <a href="index.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-blue-400">home</span> HOME
+            </a>
+            <a href="stocks.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-cyan-400">candlestick_chart</span> STOCKS
+            </a>
+            <a href="analysis.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-indigo-400">query_stats</span> STOCK ANALYSIS
+            </a>
+            <a href="watchlist.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-amber-400">visibility</span> WATCHLIST
+            </a>
+            <a href="indices.html" class="global-nav-link active">
+                <span class="material-symbols-outlined text-sm text-emerald-400">timeline</span> INDICES
+            </a>
+        </nav>
+        <div class="global-nav-status">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="live-time" class="live-time-display">15:18:00 IST</span>
+            <span class="text-white/30">•</span>
+            <span class="text-emerald-400 font-semibold tracking-wider">MARKET OPEN</span>
+        </div>
+    </div>
+</header>
+
+<!-- Global Market Ticker -->
+<div class="global-ticker-wrap">
+    <div class="global-ticker" id="indices-ticker">
+        <!-- Managed by shared.js -->
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<main class="flex-grow w-full max-w-[1440px] mx-auto px-4 md:px-8 pt-28 pb-12 flex flex-col gap-8 relative z-10">
+
+    <!-- Page Header & Index Search -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-white/10 pb-6">
+        <div>
+            <div class="text-xs font-mono text-emerald-400 mb-1 flex items-center gap-2">
+                <a href="index.html" class="hover:underline flex items-center gap-1">
+                    <span class="material-symbols-outlined text-xs">arrow_back</span> TERMINAL HOME
+                </a> 
+                <span>&gt;</span> 
+                <span class="text-white font-bold">INDIAN MARKET INDEX RESEARCH</span>
+            </div>
+            <h1 class="font-heading text-3xl md:text-4xl text-white font-extrabold tracking-tight">
+                INDICES & CONSTITUENT RESEARCH
+            </h1>
+            <p class="font-body text-slate-400 text-sm mt-1 max-w-2xl">
+                Inspect major broad-market and sector benchmark indices, constituent equities, market breadth, and historical performance.
+            </p>
+        </div>
+
+        <!-- Search Index Input -->
+        <div class="flex items-center gap-3 bg-slate-900/90 border border-white/10 p-2.5 rounded-lg w-full md:w-auto">
+            <div class="relative w-full md:w-80">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+                <input 
+                    type="text" 
+                    id="index-search-input" 
+                    oninput="handleIndexSearch(this.value)"
+                    placeholder="Search Index (e.g. NIFTY 50, NIFTY IT)..." 
+                    class="w-full bg-slate-950 border border-white/15 rounded-md pl-9 pr-4 py-2 text-sm text-white placeholder-slate-500 font-mono focus:outline-none focus:border-emerald-500/50"
+                />
+            </div>
+        </div>
+    </header>
+
+    <!-- Index Directory Selector Bar -->
+    <section class="card p-4 border border-white/10 bg-white/5 backdrop-blur-xl">
+        <div class="text-xs font-mono text-slate-400 uppercase tracking-wider mb-2">INDEX DIRECTORY:</div>
+        <div id="indices-tabs-container" class="flex flex-wrap gap-2 font-mono text-xs">
+            <!-- Dynamically populated from /api/indices -->
+        </div>
+    </section>
+
+    <!-- Selected Index Overview & Insights Panel -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Index Summary Card (Spans 4 cols) -->
+        <div class="lg:col-span-4 card p-6 border border-white/10 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-3">
+                    <span id="idx-badge-type" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        BROAD MARKET
+                    </span>
+                    <span id="idx-symbol-display" class="font-mono text-xs text-slate-400">^NSEI</span>
+                </div>
+                <h2 id="idx-name-display" class="font-heading text-3xl font-extrabold text-white mb-2">NIFTY 50</h2>
+                <p id="idx-desc-display" class="font-body text-slate-300 text-xs leading-relaxed mb-4">
+                    Loading index details from backend provider...
+                </p>
+                <div class="pt-4 border-t border-white/10">
+                    <div class="text-xs font-mono text-slate-400 uppercase tracking-wider mb-1">INDEX LEVEL</div>
+                    <div id="idx-level-display" class="font-mono text-3xl font-extrabold text-emerald-400">---</div>
+                    <div id="idx-change-display" class="font-mono text-xs font-bold mt-1 text-slate-400">---</div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-white/10 font-mono text-[11px] text-slate-400 flex justify-between">
+                <span>DATA SOURCE: <strong class="text-white">YFINANCE</strong></span>
+                <span>STATUS: <strong id="idx-status-display" class="text-emerald-400">LATEST_AVAILABLE</strong></span>
+            </div>
+        </div>
+
+        <!-- Index Breadth & Insights (Spans 8 cols) -->
+        <div class="lg:col-span-8 card p-6 border border-white/10 flex flex-col justify-between">
+            <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-4">
+                <span class="font-mono text-xs text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">pie_chart</span>
+                    INDEX BREADTH & INSIGHTS
+                </span>
+                <span id="idx-quotes-ratio" class="font-mono text-xs text-slate-400">Quotes Available: ---</span>
+            </div>
+
+            <!-- Breadth Cards Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-xs mb-6">
+                <div class="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded flex flex-col">
+                    <span class="text-slate-400 text-[10px]">ADVANCING</span>
+                    <span id="stat-advances" class="text-emerald-400 text-2xl font-bold mt-1">---</span>
+                </div>
+                <div class="p-3 bg-rose-500/10 border border-rose-500/30 rounded flex flex-col">
+                    <span class="text-slate-400 text-[10px]">DECLINING</span>
+                    <span id="stat-declines" class="text-rose-400 text-2xl font-bold mt-1">---</span>
+                </div>
+                <div class="p-3 bg-white/5 border border-white/10 rounded flex flex-col">
+                    <span class="text-slate-400 text-[10px]">UNCHANGED</span>
+                    <span id="stat-unchanged" class="text-slate-200 text-2xl font-bold mt-1">---</span>
+                </div>
+                <div class="p-3 bg-white/5 border border-white/10 rounded flex flex-col">
+                    <span class="text-slate-400 text-[10px]">UNAVAILABLE</span>
+                    <span id="stat-unavailable" class="text-slate-500 text-2xl font-bold mt-1">---</span>
+                </div>
+            </div>
+
+            <!-- Top Gainer & Loser -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs pt-4 border-t border-white/10">
+                <div class="p-3 bg-white/5 border border-white/10 rounded flex justify-between items-center">
+                    <span class="text-slate-400 text-[10px]">TOP GAINER:</span>
+                    <span id="stat-top-gainer" class="text-emerald-400 font-bold">---</span>
+                </div>
+                <div class="p-3 bg-white/5 border border-white/10 rounded flex justify-between items-center">
+                    <span class="text-slate-400 text-[10px]">TOP LOSER:</span>
+                    <span id="stat-top-loser" class="text-rose-400 font-bold">---</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Index Performance History Chart -->
+    <section class="card p-6 border border-white/10 bg-slate-900/60 backdrop-blur-xl">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-white/10 pb-3 mb-4">
+            <div class="flex items-center gap-2 font-mono text-xs text-emerald-400 font-bold uppercase tracking-widest">
+                <span class="material-symbols-outlined text-base">show_chart</span>
+                INDEX HISTORICAL PERFORMANCE TREND
+            </div>
+            <!-- Timeframe Selector Buttons -->
+            <div class="flex items-center gap-1 font-mono text-[11px]">
+                <button onclick="changeIndexTimeframe('1D')" class="idx-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="1d">1D</button>
+                <button onclick="changeIndexTimeframe('1W')" class="idx-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="1w">1W</button>
+                <button onclick="changeIndexTimeframe('1M')" class="idx-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="1m">1M</button>
+                <button onclick="changeIndexTimeframe('3M')" class="idx-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="3m">3M</button>
+                <button onclick="changeIndexTimeframe('6M')" class="idx-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="6m">6M</button>
+                <button onclick="changeIndexTimeframe('1Y')" class="idx-tf-btn px-2 py-1 rounded border border-emerald-500/50 text-emerald-300 font-bold bg-emerald-500/10 transition-all" data-tf="1y">1Y</button>
+                <button onclick="changeIndexTimeframe('3Y')" class="idx-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="3y">3Y</button>
+                <button onclick="changeIndexTimeframe('5Y')" class="idx-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all" data-tf="5y">5Y</button>
+            </div>
+        </div>
+        <div id="index-chart-container" class="w-full min-h-[180px] flex items-center justify-center">
+            <span class="text-xs font-mono text-slate-500">Loading historical index performance chart...</span>
+        </div>
+    </section>
+
+    <!-- Constituent Equities Table -->
+    <section class="glass-panel border border-white/10 rounded-lg overflow-hidden shadow-2xl">
+        <!-- Table Header & Search Input -->
+        <div class="p-4 border-b border-white/10 bg-white/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h3 id="constituent-title" class="font-heading text-lg font-bold text-white">
+                    INDEX CONSTITUENTS
+                </h3>
+                <span id="constituent-subtitle" class="text-xs font-mono text-slate-400">
+                    Real constituent quotes fetched from backend provider
+                </span>
+            </div>
+
+            <!-- Search Constituent Input -->
+            <div class="relative w-full md:w-64">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+                <input 
+                    type="text" 
+                    id="constituent-search-input" 
+                    oninput="handleConstituentSearch(this.value)" 
+                    placeholder="Search constituent in index..." 
+                    class="w-full bg-slate-950 border border-white/15 rounded-md pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-500 font-mono focus:outline-none focus:border-emerald-500/50"
+                />
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-white/10 bg-white/5 font-mono text-xs text-slate-400 uppercase tracking-wider">
+                        <th class="py-3.5 px-4">SYMBOL</th>
+                        <th class="py-3.5 px-4">COMPANY NAME</th>
+                        <th class="py-3.5 px-4">SECTOR</th>
+                        <th class="py-3.5 px-4 text-right">LATEST PRICE</th>
+                        <th class="py-3.5 px-4 text-right">CHANGE %</th>
+                        <th class="py-3.5 px-4 text-center">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="constituents-tbody" class="divide-y divide-white/5 font-mono text-xs">
+                    <!-- Dynamically populated from backend /api/indices/{index_symbol}/constituents -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<!-- Global Footer -->
+<footer class="global-footer">
+    <div class="global-footer-container">
+        <div class="global-footer-text">
+            © 2026 CLEANDATAFLOW TERMINAL 2.0. PRECISION DATA SYSTEMS.
+        </div>
+        <div class="global-footer-links">
+            <a class="global-footer-link" href="index.html">TERMINAL HOME</a>
+            <a class="global-footer-link" href="stocks.html">STOCKS</a>
+            <a class="global-footer-link" href="analysis.html">STOCK ANALYSIS</a>
+            <a class="global-footer-link" href="watchlist.html">WATCHLIST</a>
+            <a class="global-footer-link" href="indices.html">INDICES</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    let activeIndexSymbol = "^NSEI";
+    let allIndicesData = [];
+    let constituentSearchQuery = "";
+    let indexSearchTimer = null;
+
+    async function loadIndexDirectory(searchQuery = "") {
+        const tabsContainer = document.getElementById("indices-tabs-container");
+        try {
+            let endpoint = "/api/indices";
+            if (searchQuery) endpoint += `?q=${encodeURIComponent(searchQuery)}`;
+            const resp = await fetch(getApiUrl(endpoint));
+            if (resp.ok) {
+                const data = await resp.json();
+                allIndicesData = data.indices || [];
+                renderIndexTabs();
+                if (allIndicesData.length > 0 && !allIndicesData.some(i => i.symbol === activeIndexSymbol)) {
+                    selectIndex(allIndicesData[0].symbol);
+                } else if (allIndicesData.length > 0) {
+                    selectIndex(activeIndexSymbol);
+                }
+            }
+        } catch (e) {
+            console.log("Error loading index directory:", e);
+        }
+    }
+
+    function renderIndexTabs() {
+        const tabsContainer = document.getElementById("indices-tabs-container");
+        if (!tabsContainer) return;
+
+        let html = "";
+        allIndicesData.forEach(idx => {
+            const isSelected = idx.symbol === activeIndexSymbol;
+            const badgeClass = isSelected ? "bg-emerald-500 text-black font-bold border-emerald-400" : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10";
+            const isPos = (idx.change_pct || 0) >= 0;
+            const changeText = idx.price ? `${isPos ? '+' : ''}${(idx.change_pct || 0).toFixed(2)}%` : 'N/A';
+
+            html += `
+                <button onclick="selectIndex('${idx.symbol}')" class="px-3 py-1.5 rounded border transition-all flex items-center gap-2 ${badgeClass}">
+                    <span>${idx.name}</span>
+                    <span class="text-[10px] ${isSelected ? 'text-black' : (isPos ? 'text-emerald-400' : 'text-rose-400')}">${changeText}</span>
+                </button>
+            `;
+        });
+        tabsContainer.innerHTML = html;
+    }
+
+    function handleIndexSearch(query) {
+        clearTimeout(indexSearchTimer);
+        indexSearchTimer = setTimeout(() => {
+            loadIndexDirectory(query.trim());
+        }, 250);
+    }
+
+    async function selectIndex(symbol) {
+        activeIndexSymbol = symbol;
+        renderIndexTabs();
+        loadIndexDetails(symbol);
+        loadIndexConstituents(symbol);
+    }
+
+    let activeIndexTimeframe = "1Y";
+
+    function changeIndexTimeframe(tf) {
+        activeIndexTimeframe = tf;
+        loadIndexDetails(activeIndexSymbol, tf);
+    }
+
+    async function loadIndexDetails(symbol, timeframe = activeIndexTimeframe) {
+        try {
+            const resp = await fetch(getApiUrl(`/api/indices/${encodeURIComponent(symbol)}?timeframe=${encodeURIComponent(timeframe)}`));
+            if (resp.ok) {
+                const data = await resp.json();
+                document.getElementById("idx-name-display").textContent = data.name;
+                document.getElementById("idx-symbol-display").textContent = data.symbol;
+                document.getElementById("idx-desc-display").textContent = data.description;
+                document.getElementById("idx-badge-type").textContent = data.type;
+                
+                const levelDisplay = data.current_level ? `₹${data.current_level.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : "UNAVAILABLE";
+                document.getElementById("idx-level-display").textContent = levelDisplay;
+
+                const isPos = (data.change_pct || 0) >= 0;
+                const changeDisplay = data.current_level ? `${isPos ? '+' : ''}₹${Math.abs(data.change || 0).toFixed(2)} (${isPos ? '+' : ''}${(data.change_pct || 0).toFixed(2)}%)` : "—";
+                const changeEl = document.getElementById("idx-change-display");
+                changeEl.textContent = changeDisplay;
+                changeEl.className = `font-mono text-xs font-bold mt-1 ${isPos ? 'text-emerald-400' : 'text-rose-400'}`;
+
+                document.getElementById("idx-status-display").textContent = data.data_status || "LATEST_AVAILABLE";
+
+                // Breadth Insights
+                const b = data.breadth || {};
+                document.getElementById("idx-quotes-ratio").textContent = `Quotes Available: ${b.available_quotes || 0} / ${b.total_constituents || 0}`;
+                document.getElementById("stat-advances").textContent = b.advances || 0;
+                document.getElementById("stat-declines").textContent = b.declines || 0;
+                document.getElementById("stat-unchanged").textContent = b.unchanged || 0;
+                document.getElementById("stat-unavailable").textContent = b.unavailable || 0;
+                document.getElementById("stat-top-gainer").textContent = b.top_gainer || "NONE";
+                document.getElementById("stat-top-loser").textContent = b.top_loser || "NONE";
+
+                // Render History Performance Chart
+                renderIndexHistoryChart(data.history);
+            }
+        } catch (e) {
+            console.log("Error loading index details:", e);
+        }
+    }
+
+    function renderIndexHistoryChart(hist) {
+        const container = document.getElementById("index-chart-container");
+        if (!container) return;
+
+        // Highlight active timeframe button
+        document.querySelectorAll(".idx-tf-btn").forEach(btn => {
+            if (btn.dataset.tf === activeIndexTimeframe.toLowerCase()) {
+                btn.className = "idx-tf-btn px-2 py-1 rounded border border-emerald-500/50 text-emerald-300 font-bold bg-emerald-500/10 transition-all";
+            } else {
+                btn.className = "idx-tf-btn px-2 py-1 rounded border border-white/10 text-slate-400 hover:text-white transition-all";
+            }
+        });
+
+        if (!hist || hist.status !== "AVAILABLE" || !hist.prices || hist.prices.length === 0) {
+            container.innerHTML = `
+                <div class="p-6 text-center text-slate-500 font-mono text-xs">
+                    INDEX HISTORY UNAVAILABLE FOR TIMEFRAME (${activeIndexTimeframe})<br/>
+                    <span class="text-[10px] text-slate-600 mt-1 block">Historical index data feeds unavailable for requested range.</span>
+                </div>
+            `;
+            return;
+        }
+
+        const timestamps = hist.timestamps;
+        const prices = hist.prices;
+        const indexName = document.getElementById("idx-name-display") ? document.getElementById("idx-name-display").textContent : activeIndexSymbol;
+
+        const minP = Math.min(...prices);
+        const maxP = Math.max(...prices);
+        const rangeP = (maxP - minP) || 1;
+        const midP = (minP + maxP) / 2;
+
+        const width = 800;
+        const height = 200;
+        const padL = 55, padR = 25, padT = 20, padB = 30;
+        const chartW = width - padL - padR;
+        const chartH = height - padT - padB;
+
+        let points = [];
+        for (let i = 0; i < prices.length; i++) {
+            const x = padL + (i / Math.max(1, prices.length - 1)) * chartW;
+            const y = padT + chartH - ((prices[i] - minP) / rangeP) * chartH;
+            points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+
+        const lastP = prices[prices.length - 1];
+        const firstP = prices[0];
+        const isPosTrend = lastP >= firstP;
+        const strokeColor = isPosTrend ? "#10b981" : "#f43f5e";
+        const pathD = "M " + points.join(" L ");
+        const areaD = `M ${padL},${padT + chartH} L ` + points.join(" L ") + ` L ${padL + chartW},${padT + chartH} Z`;
+
+        container.innerHTML = `
+            <div class="w-full flex flex-col gap-3">
+                <!-- Interactive Hover Tooltip Info Banner -->
+                <div id="idx-tooltip-card" class="p-2.5 bg-slate-950 border border-white/10 rounded flex flex-wrap justify-between items-center font-mono text-xs text-slate-300">
+                    <div class="flex items-center gap-3">
+                        <span class="text-slate-400">HISTORICAL DATE: <strong id="idx-tt-date" class="text-white">${timestamps[timestamps.length - 1] || '---'}</strong></span>
+                        <span class="text-slate-400">INDEX: <strong class="text-emerald-400">${indexName}</strong></span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-slate-400">INDEX LEVEL: <strong id="idx-tt-price" class="text-white">₹${lastP.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></span>
+                    </div>
+                </div>
+
+                <!-- Interactive SVG Index Chart -->
+                <div class="w-full overflow-x-auto relative">
+                    <svg id="index-svg" viewBox="0 0 ${width} ${height}" class="w-full h-auto min-w-[600px] select-none cursor-crosshair">
+                        <!-- Grid Lines -->
+                        <line x1="${padL}" y1="${padT}" x2="${padL + chartW}" y2="${padT}" stroke="#334155" stroke-dasharray="3,3" stroke-opacity="0.4"/>
+                        <line x1="${padL}" y1="${padT + chartH * 0.5}" x2="${padL + chartW}" y2="${padT + chartH * 0.5}" stroke="#334155" stroke-dasharray="3,3" stroke-opacity="0.4"/>
+                        <line x1="${padL}" y1="${padT + chartH}" x2="${padL + chartW}" y2="${padT + chartH}" stroke="#475569" stroke-width="1"/>
+
+                        <!-- Gradient Area & Line Path -->
+                        <defs>
+                            <linearGradient id="indexGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.3"/>
+                                <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="${areaD}" fill="url(#indexGrad)"/>
+                        <path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linejoin="round"/>
+
+                        <!-- Interactive Crosshair & Cursor Dot -->
+                        <line id="idx-crosshair" x1="0" y1="${padT}" x2="0" y2="${padT + chartH}" stroke="${strokeColor}" stroke-dasharray="3,3" stroke-width="1.5" style="display: none;"/>
+                        <circle id="idx-hover-dot" r="6" fill="${strokeColor}" stroke="#ffffff" stroke-width="2" style="display: none;"/>
+
+                        <!-- Dynamic Y-Axis Scale Labels -->
+                        <text x="5" y="${padT + 4}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">₹${maxP.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</text>
+                        <text x="5" y="${padT + chartH * 0.5 + 3}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">₹${midP.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</text>
+                        <text x="5" y="${padT + chartH + 3}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">₹${minP.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</text>
+
+                        <!-- X-Axis Date Range Labels -->
+                        <text x="${padL}" y="${height - 5}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">${timestamps[0] || ''}</text>
+                        <text x="${padL + chartW}" y="${height - 5}" text-anchor="end" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">${timestamps[timestamps.length - 1] || ''}</text>
+                    </svg>
+                </div>
+            </div>
+        `;
+
+        // Interactive Crosshair Mouse Handler
+        const svg = document.getElementById("index-svg");
+        const crosshair = document.getElementById("idx-crosshair");
+        const hoverDot = document.getElementById("idx-hover-dot");
+        const ttDate = document.getElementById("idx-tt-date");
+        const ttPrice = document.getElementById("idx-tt-price");
+
+        function updateHoverState(evt) {
+            const rect = svg.getBoundingClientRect();
+            const mouseX = evt.clientX - rect.left;
+            const svgX = (mouseX / rect.width) * width;
+
+            if (svgX < padL || svgX > padL + chartW) {
+                crosshair.style.display = "none";
+                hoverDot.style.display = "none";
+                return;
+            }
+
+            const pct = (svgX - padL) / chartW;
+            const idx = Math.min(prices.length - 1, Math.max(0, Math.round(pct * (prices.length - 1))));
+
+            const ptX = padL + (idx / Math.max(1, prices.length - 1)) * chartW;
+            const ptY = padT + chartH - ((prices[idx] - minP) / rangeP) * chartH;
+
+            crosshair.setAttribute("x1", ptX);
+            crosshair.setAttribute("x2", ptX);
+            crosshair.style.display = "block";
+
+            hoverDot.setAttribute("cx", ptX);
+            hoverDot.setAttribute("cy", ptY);
+            hoverDot.style.display = "block";
+
+            if (ttDate) ttDate.textContent = timestamps[idx] || '---';
+            if (ttPrice) ttPrice.textContent = `₹${prices[idx].toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+        }
+
+        if (svg) {
+            svg.addEventListener("mousemove", updateHoverState);
+            svg.addEventListener("mouseleave", () => {
+                if (crosshair) crosshair.style.display = "none";
+                if (hoverDot) hoverDot.style.display = "none";
+            });
+        }
+    }
+
+    async function loadIndexConstituents(symbol, searchQuery = "") {
+        const tbody = document.getElementById("constituents-tbody");
+        if (!tbody) return;
+
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-mono">Loading constituents for ${symbol}...</td></tr>`;
+
+        try {
+            let endpoint = `/api/indices/${encodeURIComponent(symbol)}/constituents`;
+            if (searchQuery) endpoint += `?q=${encodeURIComponent(searchQuery)}`;
+            const resp = await fetch(getApiUrl(endpoint));
+            if (resp.ok) {
+                const data = await resp.json();
+                const constituents = data.constituents || [];
+                
+                document.getElementById("constituent-title").textContent = `${symbol} CONSTITUENT EQUITIES`;
+                document.getElementById("constituent-subtitle").textContent = `Displaying ${constituents.length} constituent stocks`;
+
+                if (constituents.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 font-mono">No constituent equities match '${searchQuery}'</td></tr>`;
+                    return;
+                }
+
+                let html = "";
+                constituents.forEach(st => {
+                    const priceDisplay = st.price ? `₹${st.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : `<span class="text-slate-500">UNAVAILABLE</span>`;
+                    const isPos = (st.change_pct || 0) >= 0;
+                    const changeClass = isPos ? "text-emerald-400" : "text-rose-400";
+                    const changeDisplay = st.price ? `${isPos ? '+' : ''}${(st.change_pct || 0).toFixed(2)}%` : "—";
+                    const sectorDisplay = st.sector ? st.sector : `<span class="text-slate-500">UNCLASSIFIED</span>`;
+
+                    html += `
+                        <tr class="hover:bg-white/5 transition-colors cursor-pointer" onclick="goToConstituentAnalysis('${st.symbol}')">
+                            <td class="py-3.5 px-4 font-bold text-emerald-300 font-mono flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full ${isPos ? 'bg-emerald-400' : 'bg-rose-400'}"></span>
+                                ${st.symbol}
+                            </td>
+                            <td class="py-3.5 px-4 text-white font-body">${st.company_name}</td>
+                            <td class="py-3.5 px-4 text-slate-300 font-mono">${sectorDisplay}</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-white font-mono">${priceDisplay}</td>
+                            <td class="py-3.5 px-4 text-right font-bold font-mono ${changeClass}">${changeDisplay}</td>
+                            <td class="py-3.5 px-4 text-center" onclick="event.stopPropagation();">
+                                <button onclick="goToConstituentAnalysis('${st.symbol}')" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500 hover:text-black font-mono text-[10px] font-bold transition-all">
+                                    ANALYZE &rarr;
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            }
+        } catch (e) {
+            console.log("Error loading index constituents:", e);
+        }
+    }
+
+    function handleConstituentSearch(query) {
+        loadIndexConstituents(activeIndexSymbol, query.trim());
+    }
+
+    function goToConstituentAnalysis(symbol) {
+        window.location.href = `analysis.html?symbol=${encodeURIComponent(symbol)}`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        loadIndexDirectory();
+    });
+</script>
+</body>
+</html>

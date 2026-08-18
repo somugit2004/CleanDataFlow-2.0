@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>CLEANDATAFLOW 2.0 - Stocks Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="shared.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="shared.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "fontFamily": {
+                      "heading": ["Space Grotesk", "sans-serif"],
+                      "body": ["Inter", "sans-serif"],
+                      "mono": ["JetBrains Mono", "monospace"],
+                      "label-caps": ["Space Grotesk", "sans-serif"],
+                      "display-lg": ["Space Grotesk", "sans-serif"],
+                      "body-lg": ["Inter", "sans-serif"],
+                      "body-md": ["Inter", "sans-serif"],
+                      "headline-lg": ["Space Grotesk", "sans-serif"],
+                      "headline-md": ["Space Grotesk", "sans-serif"],
+                      "data-mono": ["JetBrains Mono", "monospace"]
+              },
+              "colors": {
+                      "background": "#131313",
+                      "surface": "#131313",
+                      "primary": "#ffffff"
+              }
+            }
+          }
+        }
+</script>
+</head>
+<body class="bg-[#090b10] text-slate-100 font-body min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200 relative">
+
+<!-- Ambient Background -->
+<div class="global-bg-lighting"></div>
+<div class="global-cursor-glow" id="cursor-glow"></div>
+
+<!-- Global Navbar -->
+<header class="global-navbar">
+    <div class="global-navbar-container">
+        <a href="index.html" class="global-brand">
+            <div class="global-brand-logo">⚡</div>
+            <span>CLEANDATAFLOW</span>
+            <span class="global-brand-badge">2.0</span>
+        </a>
+        <nav class="global-nav-links" id="main-nav">
+            <a href="index.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-blue-400">home</span> HOME
+            </a>
+            <a href="stocks.html" class="global-nav-link active">
+                <span class="material-symbols-outlined text-sm text-cyan-400">candlestick_chart</span> STOCKS
+            </a>
+            <a href="analysis.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-indigo-400">query_stats</span> STOCK ANALYSIS
+            </a>
+            <a href="watchlist.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-amber-400">visibility</span> WATCHLIST
+            </a>
+            <a href="indices.html" class="global-nav-link">
+                <span class="material-symbols-outlined text-sm text-emerald-400">timeline</span> INDICES
+            </a>
+        </nav>
+        <div class="global-nav-status">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="live-time" class="live-time-display">15:18:00 IST</span>
+            <span class="text-white/30">•</span>
+            <span class="text-emerald-400 font-semibold tracking-wider">MARKET OPEN</span>
+        </div>
+    </div>
+</header>
+
+<!-- Global Market Ticker -->
+<div class="global-ticker-wrap">
+    <div class="global-ticker" id="stocks-ticker">
+        <!-- Managed by shared.js -->
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<main class="flex-1 mt-28 px-4 md:px-8 py-6 max-w-[1440px] mx-auto w-full flex flex-col gap-6 relative z-10">
+    <!-- Page Header & Search Controls -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-white/10 pb-6">
+        <div>
+            <div class="text-xs font-mono text-cyan-400 mb-1">
+                <a href="index.html" class="hover:underline">TERMINAL 2.0</a> &gt; <span class="text-white font-bold">NSE EQUITY SCREENER</span>
+            </div>
+            <h1 class="font-heading text-3xl md:text-4xl text-white font-extrabold tracking-tight">
+                NSE EQUITIES SCREENER
+            </h1>
+            <p class="text-slate-400 text-xs font-mono mt-1" id="screener-subtitle">
+                Search 2,000+ active NSE equities loaded directly from the official exchange master
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <!-- Search Bar -->
+            <div class="relative flex-1 md:w-80">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+                <input 
+                    type="text" 
+                    id="stock-search-input" 
+                    oninput="handleSearchInput(this.value)" 
+                    placeholder="Search by symbol or company..." 
+                    class="w-full bg-slate-900/90 border border-white/15 rounded-md pl-9 pr-4 py-2 text-sm text-white placeholder-slate-500 font-mono focus:outline-none focus:border-cyan-500/50 transition-colors"
+                />
+            </div>
+
+            <!-- Sector Filter Dropdown -->
+            <div class="flex items-center gap-2 bg-slate-900/90 border border-white/15 px-3 py-1.5 rounded-md">
+                <label class="text-xs font-mono text-slate-400 uppercase tracking-wider" for="categories">SECTOR:</label>
+                <select onchange="handleSectorChange(this.value)" id="categories" class="bg-transparent border-none text-cyan-400 font-mono font-bold text-xs focus:ring-0 py-0 pl-1 pr-6 cursor-pointer">
+                    <option class="bg-slate-900 text-white" value="all">ALL SECTORS</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Screener Data Table -->
+    <section class="glass-panel border border-white/10 rounded-lg overflow-hidden shadow-2xl">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-white/10 bg-white/5 font-mono text-xs text-slate-400 uppercase tracking-wider">
+                        <th class="py-3.5 px-4">SYMBOL</th>
+                        <th class="py-3.5 px-4">COMPANY NAME</th>
+                        <th class="py-3.5 px-4">SERIES</th>
+                        <th class="py-3.5 px-4">SECTOR</th>
+                        <th class="py-3.5 px-4 text-right">LATEST PRICE</th>
+                        <th class="py-3.5 px-4 text-right">CHANGE %</th>
+                        <th class="py-3.5 px-4 text-center">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="stocks-tbody" class="divide-y divide-white/5 font-mono text-xs">
+                    <!-- Loaded dynamically from backend /api/stocks -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="screener-empty" class="hidden p-12 text-center flex-col items-center justify-center">
+            <span class="material-symbols-outlined text-4xl text-slate-600 mb-2">search_off</span>
+            <div class="font-heading text-lg text-slate-300 font-bold">No Securities Found</div>
+            <p class="text-xs text-slate-500 mt-1">No NSE equities match your current search query or sector filter.</p>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="px-6 py-4 border-t border-white/10 bg-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 font-mono text-xs">
+            <div class="text-slate-400" id="pagination-info">
+                Showing 0 of 0 equities
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="btn-prev" onclick="changePage(-1)" class="px-3 py-1.5 bg-slate-900 border border-white/10 rounded text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed">
+                    &larr; PREVIOUS
+                </button>
+                <span id="page-num-display" class="px-3 py-1 bg-white/10 rounded font-bold text-cyan-400">PAGE 1</span>
+                <button id="btn-next" onclick="changePage(1)" class="px-3 py-1.5 bg-slate-900 border border-white/10 rounded text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed">
+                    NEXT &rarr;
+                </button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Global Footer -->
+<footer class="global-footer">
+    <div class="global-footer-container">
+        <div class="global-footer-text">
+            © 2026 CLEANDATAFLOW TERMINAL 2.0. PRECISION DATA SYSTEMS.
+        </div>
+        <div class="global-footer-links">
+            <a class="global-footer-link" href="index.html">TERMINAL HOME</a>
+            <a class="global-footer-link" href="stocks.html">STOCKS</a>
+            <a class="global-footer-link" href="analysis.html">STOCK ANALYSIS</a>
+            <a class="global-footer-link" href="watchlist.html">WATCHLIST</a>
+            <a class="global-footer-link" href="indices.html">INDICES</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    let currentPage = 1;
+    const itemsPerPage = 50;
+    let currentSearchQuery = "";
+    let currentSectorFilter = "all";
+    let searchDebounceTimer = null;
+    let totalFilteredCount = 0;
+
+    // Load Sector Filter Dropdown dynamically from /api/sectors
+    async function loadSectorsDropdown() {
+        const select = document.getElementById("categories");
+        if (!select) return;
+
+        try {
+            const resp = await fetch(getApiUrl("/api/sectors"));
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data.sectors && data.sectors.length > 0) {
+                    let html = `<option class="bg-slate-900 text-white" value="all">ALL SECTORS (${data.sectors.length})</option>`;
+                    data.sectors.forEach(sec => {
+                        html += `<option class="bg-slate-900 text-white" value="${sec}">${sec}</option>`;
+                    });
+                    select.innerHTML = html;
+                }
+            }
+        } catch (e) {
+            console.log("Error loading sectors dropdown:", e);
+        }
+    }
+
+    // Fetch and render stock equities table from /api/stocks
+    async function fetchScreenerStocks() {
+        const tbody = document.getElementById("stocks-tbody");
+        const emptyState = document.getElementById("screener-empty");
+        if (!tbody) return;
+
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-mono">Loading NSE master equities from backend...</td></tr>`;
+
+        try {
+            let endpoint = `/api/stocks?limit=${itemsPerPage}&page=${currentPage}`;
+            if (currentSectorFilter && currentSectorFilter !== "all") {
+                endpoint += `&sector=${encodeURIComponent(currentSectorFilter)}`;
+            }
+            if (currentSearchQuery) {
+                endpoint += `&q=${encodeURIComponent(currentSearchQuery)}`;
+            }
+
+            const resp = await fetch(getApiUrl(endpoint));
+            if (resp.ok) {
+                const data = await resp.json();
+                totalFilteredCount = data.filtered_count || 0;
+                
+                document.getElementById("screener-subtitle").textContent = 
+                    `Displaying ${data.filtered_count || 0} securities from official NSE master (${data.total_universe_equities || 2075} active equities)`;
+
+                const startIdx = ((currentPage - 1) * itemsPerPage) + 1;
+                const endIdx = Math.min(startIdx + (data.stocks ? data.stocks.length : 0) - 1, totalFilteredCount);
+                document.getElementById("pagination-info").textContent = 
+                    totalFilteredCount > 0 ? `Showing ${startIdx}-${endIdx} of ${totalFilteredCount} equities` : "Showing 0 equities";
+
+                document.getElementById("page-num-display").textContent = `PAGE ${currentPage}`;
+                document.getElementById("btn-prev").disabled = (currentPage <= 1);
+                document.getElementById("btn-next").disabled = (endIdx >= totalFilteredCount);
+
+                if (!data.stocks || data.stocks.length === 0) {
+                    tbody.innerHTML = "";
+                    emptyState.classList.remove("hidden");
+                    emptyState.classList.add("flex");
+                    return;
+                }
+
+                emptyState.classList.add("hidden");
+                emptyState.classList.remove("flex");
+
+                let html = "";
+                data.stocks.forEach(st => {
+                    const priceDisplay = (st.price && st.price > 0) ? `₹${st.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : `<span class="text-slate-500">UNAVAILABLE</span>`;
+                    const isPos = (st.change_pct || 0) >= 0;
+                    const changeClass = isPos ? "text-emerald-400" : "text-rose-400";
+                    const changeDisplay = (st.price && st.price > 0) ? `${isPos ? '+' : ''}${(st.change_pct || 0).toFixed(2)}%` : `—`;
+                    const sectorDisplay = st.sector ? st.sector : `<span class="text-slate-500">UNCLASSIFIED</span>`;
+
+                    html += `
+                        <tr class="hover:bg-white/5 transition-colors cursor-pointer" onclick="goToStockAnalysis('${st.symbol}')">
+                            <td class="py-3.5 px-4 font-bold text-cyan-300 font-mono flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full ${isPos ? 'bg-emerald-400' : 'bg-rose-400'}"></span>
+                                ${st.symbol}
+                            </td>
+                            <td class="py-3.5 px-4 text-white font-body">${st.company_name}</td>
+                            <td class="py-3.5 px-4 text-slate-400 font-mono">${st.series}</td>
+                            <td class="py-3.5 px-4 text-slate-300 font-mono">${sectorDisplay}</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-white font-mono">${priceDisplay}</td>
+                            <td class="py-3.5 px-4 text-right font-bold font-mono ${changeClass}">${changeDisplay}</td>
+                            <td class="py-3.5 px-4 text-center" onclick="event.stopPropagation();">
+                                <button onclick="goToStockAnalysis('${st.symbol}')" class="px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500 hover:text-black font-mono text-[10px] font-bold transition-all">
+                                    ANALYZE &rarr;
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+                return;
+            }
+        } catch (e) {
+            console.log("Error fetching screener stocks:", e);
+        }
+
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-400 font-mono">Failed to load market screener data from backend. Please verify FastAPI backend status.</td></tr>`;
+    }
+
+    function handleSearchInput(val) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+            currentSearchQuery = val.trim();
+            currentPage = 1;
+            fetchScreenerStocks();
+        }, 300);
+    }
+
+    function handleSectorChange(sector) {
+        currentSectorFilter = sector;
+        currentPage = 1;
+        fetchScreenerStocks();
+    }
+
+    function changePage(delta) {
+        currentPage += delta;
+        if (currentPage < 1) currentPage = 1;
+        fetchScreenerStocks();
+    }
+
+    function goToStockAnalysis(symbol) {
+        window.location.href = `analysis.html?symbol=${encodeURIComponent(symbol)}`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        loadSectorsDropdown();
+        fetchScreenerStocks();
+    });
+</script>
+</body>
+</html>

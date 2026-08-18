@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>CLEANDATAFLOW Terminal 2.0 - Institutional Quant Platform</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="shared.css" rel="stylesheet" />
+    <script src="shared.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "fontFamily": {
+                        "heading": ["Space Grotesk", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"],
+                        "label-caps": ["Space Grotesk", "sans-serif"],
+                        "display-lg": ["Space Grotesk", "sans-serif"],
+                        "body-lg": ["Inter", "sans-serif"],
+                        "body-md": ["Inter", "sans-serif"],
+                        "headline-lg": ["Space Grotesk", "sans-serif"],
+                        "headline-md": ["Space Grotesk", "sans-serif"],
+                        "data-mono": ["JetBrains Mono", "monospace"]
+                    },
+                    "colors": {
+                        "surface-variant": "#353535",
+                        "on-primary-container": "#636565",
+                        "surface-container-low": "#1b1b1b",
+                        "inverse-on-surface": "#303030",
+                        "surface-container-highest": "#353535",
+                        "tertiary-container": "#e2e2e2",
+                        "on-background": "#e2e2e2",
+                        "action-amber": "#FFD23F",
+                        "error-container": "#93000a",
+                        "tertiary": "#ffffff",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-secondary-fixed-variant": "#2f2ebe",
+                        "on-surface": "#e2e2e2",
+                        "secondary-fixed": "#e1e0ff",
+                        "error": "#ffb4ab",
+                        "background": "#131313",
+                        "on-secondary-fixed": "#07006c",
+                        "primary-fixed-dim": "#c6c6c7",
+                        "inverse-primary": "#5d5f5f",
+                        "on-secondary": "#1000a9",
+                        "surface-dim": "#131313",
+                        "on-primary-fixed": "#1a1c1c",
+                        "on-primary": "#2f3131",
+                        "secondary": "#c0c1ff",
+                        "border-low": "#2D2D2D",
+                        "on-surface-variant": "#c4c7c8",
+                        "secondary-fixed-dim": "#c0c1ff",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-tint": "#c6c6c7",
+                        "tertiary-fixed": "#e2e2e2",
+                        "inverse-surface": "#e2e2e2",
+                        "outline-variant": "#444748",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "on-tertiary": "#2f3131",
+                        "primary": "#ffffff",
+                        "surface-container": "#1f1f1f",
+                        "primary-fixed": "#e2e2e2",
+                        "surface": "#131313",
+                        "on-tertiary-container": "#636565",
+                        "on-secondary-container": "#b0b2ff",
+                        "on-error": "#690005",
+                        "alert-orange": "#F97316",
+                        "surface-muted": "#1A1A1A",
+                        "primary-container": "#e2e2e2",
+                        "surface-bright": "#393939",
+                        "on-primary-fixed-variant": "#454747",
+                        "surface-container-high": "#2a2a2a",
+                        "outline": "#8e9192",
+                        "secondary-container": "#3131c0",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#c6c6c7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "gutter": "16px",
+                        "container-max": "1440px",
+                        "margin-desktop": "32px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["JetBrains Mono", "monospace"],
+                        "display-lg": ["Hanken Grotesk", "sans-serif"],
+                        "body-lg": ["Hanken Grotesk", "sans-serif"],
+                        "body-md": ["Hanken Grotesk", "sans-serif"],
+                        "headline-lg": ["Hanken Grotesk", "sans-serif"],
+                        "label-sm": ["Hanken Grotesk", "sans-serif"],
+                        "headline-md": ["Hanken Grotesk", "sans-serif"],
+                        "data-mono": ["JetBrains Mono", "monospace"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            box-sizing: content-box;
+        }
+
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            padding-right: 100%;
+            box-sizing: content-box;
+            animation-iteration-count: infinite;
+            animation-timing-function: linear;
+            animation-name: ticker;
+            animation-duration: 180s;
+        }
+
+        .ticker:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes ticker {
+            0% {
+                transform: translate3d(0, 0, 0);
+                visibility: visible;
+            }
+
+            100% {
+                transform: translate3d(-100%, 0, 0);
+            }
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+        }
+
+        .flash-up {
+            animation: flashGreen 0.6s ease-out;
+        }
+
+        .flash-down {
+            animation: flashRed 0.6s ease-out;
+        }
+
+        @keyframes flashGreen {
+            0% {
+                background-color: rgba(34, 197, 94, 0.4);
+                color: #4ade80;
+            }
+
+            100% {
+                background-color: transparent;
+            }
+        }
+
+        @keyframes flashRed {
+            0% {
+                background-color: rgba(239, 68, 68, 0.4);
+                color: #f87171;
+            }
+
+            100% {
+                background-color: transparent;
+            }
+        }
+
+        /* Custom scrollbar for terminal outputs */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background text-on-surface font-body-md antialiased relative min-h-screen flex flex-col selection:bg-action-amber selection:text-background">
+
+    <!-- WebGL Background Shader Canvas -->
+    <div class="fixed inset-0 z-[-1] pointer-events-none">
+        <div class="absolute inset-0 w-full h-full" style="display:block;">
+            <canvas id="shader-canvas-ANIMATION_13" style="display:block;width:100%;height:100%"></canvas>
+            <script>
+                    (function () {
+                        const canvas = document.getElementById('shader-canvas-ANIMATION_13');
+
+                        function syncSize() {
+                            const w = canvas.clientWidth || window.innerWidth || 1280;
+                            const h = canvas.clientHeight || window.innerHeight || 720;
+                            if (canvas.width !== w || canvas.height !== h) {
+                                canvas.width = w;
+                                canvas.height = h;
+                            }
+                        }
+                        if (typeof ResizeObserver !== 'undefined') {
+                            new ResizeObserver(syncSize).observe(canvas);
+                        }
+                        syncSize();
+
+                        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                        if (!gl) return;
+                        const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+                        const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+varying vec2 v_texCoord;
+
+vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+float snoise(vec2 v){
+  const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+           -0.577350269189626, 0.024390243902439);
+  vec2 i  = floor(v + dot(v, C.yy) );
+  vec2 x0 = v -   i + dot(i, C.xx);
+  vec2 i1;
+  i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz;
+  x12.xy -= i1;
+  i = mod(i, 289.0);
+  vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 ))
+  + i.x + vec3(0.0, i1.x, 1.0 ));
+  vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy),
+    dot(x12.zw,x12.zw)), 0.0);
+  m = m*m ;
+  m = m*m ;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  vec3 h = abs(x) - 0.5;
+  vec3 ox = floor(x + 0.5);
+  vec3 a0 = x - ox;
+  m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
+  vec3 g;
+  g.x  = a0.x  * x0.x  + h.x  * x0.y;
+  g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+  return 130.0 * dot(m, g);
+}
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec2 mouse = u_mouse / u_resolution;
+    
+    vec3 bgBase = vec3(0.05, 0.05, 0.06); 
+    vec3 accentColor = vec3(0.2, 0.35, 0.45); 
+    
+    float n = snoise(uv * 1.2 + u_time * 0.05);
+    float n2 = snoise(uv * 1.8 - u_time * 0.08);
+    
+    vec3 color = bgBase;
+    color = mix(color, accentColor * 0.15, n * 0.5 + 0.5);
+    color = mix(color, vec3(0.08, 0.1, 0.14), n2 * 0.3);
+    
+    float dist = distance(uv, mouse);
+    float cursorGlow = 0.15 / (dist + 0.2);
+    cursorGlow = pow(cursorGlow, 2.0);
+    
+    color += cursorGlow * vec3(0.4, 0.65, 1.0) * 0.4;
+    
+    float vignette = 1.0 - smoothstep(0.4, 1.4, length(uv - 0.5));
+    color *= vignette;
+    
+    gl_FragColor = vec4(color, 1.0);
+}`;
+                        function cs(type, src) {
+                            const s = gl.createShader(type);
+                            gl.shaderSource(s, src);
+                            gl.compileShader(s);
+                            return s;
+                        }
+                        const prog = gl.createProgram();
+                        gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+                        gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+                        gl.linkProgram(prog);
+                        gl.useProgram(prog);
+                        const buf = gl.createBuffer();
+                        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+                        const pos = gl.getAttribLocation(prog, 'a_position');
+                        gl.enableVertexAttribArray(pos);
+                        gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+                        const uTime = gl.getUniformLocation(prog, 'u_time');
+                        const uRes = gl.getUniformLocation(prog, 'u_resolution');
+                        const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+                        let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+                        window.addEventListener('mousemove', (event) => {
+                            const rect = canvas.getBoundingClientRect();
+                            if (rect.width && rect.height) {
+                                const nx = (event.clientX - rect.left) / rect.width;
+                                const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+                                mouse.x = nx * canvas.width;
+                                mouse.y = ny * canvas.height;
+                            }
+                        });
+
+                        function render(t) {
+                            if (typeof ResizeObserver === 'undefined') syncSize();
+                            gl.viewport(0, 0, canvas.width, canvas.height);
+                            if (uTime) gl.uniform1f(uTime, t * 0.001);
+                            if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+                            if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+                            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                            requestAnimationFrame(render);
+                        }
+                        render(0);
+                    })();
+            </script>
+        </div>
+    </div>
+
+    <!-- Global Navbar -->
+    <header class="global-navbar">
+        <div class="global-navbar-container">
+            <a href="index.html" class="global-brand">
+                <div class="global-brand-logo">⚡</div>
+                <span>CLEANDATAFLOW</span>
+                <span class="global-brand-badge">2.0</span>
+            </a>
+            <nav class="global-nav-links" id="main-nav">
+                <a href="index.html" class="global-nav-link">
+                    <span class="material-symbols-outlined text-sm text-blue-400">home</span> HOME
+                </a>
+                <a href="stocks.html" class="global-nav-link">
+                    <span class="material-symbols-outlined text-sm text-cyan-400">candlestick_chart</span> STOCKS
+                </a>
+                <a href="analysis.html" class="global-nav-link">
+                    <span class="material-symbols-outlined text-sm text-indigo-400">query_stats</span> STOCK ANALYSIS
+                </a>
+                <a href="watchlist.html" class="global-nav-link">
+                    <span class="material-symbols-outlined text-sm text-amber-400">visibility</span> WATCHLIST
+                </a>
+                <a href="indices.html" class="global-nav-link">
+                    <span class="material-symbols-outlined text-sm text-emerald-400">timeline</span> INDICES
+                </a>
+            </nav>
+            <div class="global-nav-status">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="live-time" class="live-time-display">15:05:30 IST</span>
+                <span class="text-white/30">•</span>
+                <span class="text-emerald-400 font-semibold tracking-wider">MARKET OPEN</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Market Ticker -->
+    <div class="global-ticker-wrap">
+        <div class="global-ticker" id="ticker-content">
+            <!-- Managed by shared.js -->
+        </div>
+    </div>
+
+    <!-- Main Body Layout -->
+    <main
+        class="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-36 md:pt-40 pb-16 md:pb-24 flex flex-col gap-12 md:gap-16 relative z-10">
+
+        <!-- 1. Hero Section: Clean Landing Page Introduction -->
+        <section class="bento-grid">
+            <!-- Left Side: Main Title & Platform Intro -->
+            <div
+                class="col-span-12 md:col-span-7 flex flex-col justify-center border border-white/10 bg-white/5 backdrop-blur-xl p-8 md:p-10 rounded transition-all duration-300">
+                <div class="flex flex-wrap items-center gap-3 mb-4 font-mono text-xs">
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        SYSTEM OPERATIONAL
+                    </span>
+                    <span
+                        class="px-3 py-1 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30 font-semibold">
+                        NSE / BSE MARKET DATA
+                    </span>
+                </div>
+
+                <div class="font-mono text-xs text-cyan-400 font-bold tracking-widest uppercase mb-2">
+                    CLEANDATAFLOW TERMINAL 2.0
+                </div>
+
+                <h1
+                    class="font-heading text-3xl md:text-5xl text-white font-extrabold tracking-tight leading-tight mb-4">
+                    Identify Market Anomalies with Data-Driven Precision.
+                </h1>
+
+                <p class="font-body text-slate-300 text-base md:text-lg leading-relaxed max-w-2xl">
+                    CleanDataFlow is an AI-powered market surveillance and decision-support platform designed to analyse
+                    Indian market data, identify unusual market behaviour, and provide a clear anomaly and risk
+                    assessment for individual stocks.
+                </p>
+            </div>
+
+            <!-- Right Side: Informational Market Intelligence Status Panel -->
+            <div
+                class="col-span-12 md:col-span-5 border border-white/10 bg-gradient-to-br from-slate-950 via-slate-900 to-black backdrop-blur-xl p-8 rounded flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute inset-0 opacity-15"
+                    style="background-image: radial-gradient(rgba(56,189,248,0.3) 1px, transparent 0); background-size: 20px 20px;">
+                </div>
+
+                <div class="relative z-10 flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+                    <div class="font-mono text-xs font-bold text-white tracking-widest">MARKET INTELLIGENCE</div>
+                    <span
+                        class="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold">SYSTEM
+                        STATUS</span>
+                </div>
+
+                <div class="relative z-10 font-mono text-xs space-y-3 my-auto">
+                    <div class="flex justify-between items-center py-1.5 border-b border-white/5">
+                        <span class="text-slate-400">ANOMALY DETECTION</span>
+                        <span class="text-emerald-400 font-bold">ACTIVE</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1.5 border-b border-white/5">
+                        <span class="text-slate-400">RISK ANALYSIS</span>
+                        <span class="text-emerald-400 font-bold">ACTIVE</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1.5 border-b border-white/5">
+                        <span class="text-slate-400">NSE DATA</span>
+                        <span class="text-cyan-400 font-bold">CONNECTED</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1.5 border-b border-white/5">
+                        <span class="text-slate-400">BSE DATA</span>
+                        <span class="text-cyan-400 font-bold">CONNECTED</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1.5">
+                        <span class="text-slate-400">MODEL PIPELINE</span>
+                        <span class="text-indigo-400 font-bold">ONLINE</span>
+                    </div>
+                </div>
+
+                <div
+                    class="relative z-10 pt-4 border-t border-white/10 text-[11px] font-mono text-slate-500 flex justify-between items-center">
+                    <span>QUANT SURVEILLANCE SUITE</span>
+                    <span>v2.4.0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Homepage Introduction: About CleanDataFlow -->
+        <section class="card p-8 md:p-10 border border-white/10 bg-white/5 backdrop-blur-xl">
+            <div class="font-mono text-xs text-cyan-400 font-bold tracking-widest uppercase mb-2">
+                ABOUT CLEANDATAFLOW
+            </div>
+            <h2 class="font-heading text-2xl md:text-3xl text-white font-bold mb-3">
+                Quantitative Surveillance & Market Decision Support
+            </h2>
+            <p class="font-body text-slate-300 text-base md:text-lg leading-relaxed max-w-4xl">
+                CleanDataFlow analyses market behaviour across price, volume, open interest, sector relationships and
+                machine-learning anomaly signals to identify unusual patterns and support data-driven market decisions.
+            </p>
+        </section>
+
+        <!-- 3. Four Main Application Modules -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- STOCKS CARD -->
+            <div onclick="window.location.href='stocks.html'"
+                class="card p-6 cursor-pointer group hover:bg-white/10 hover:border-cyan-500/50 hover:scale-[1.01] transition-all flex flex-col justify-between h-full">
+                <div>
+                    <div class="flex items-center justify-between mb-4 pb-4 border-b border-white/10">
+                        <div
+                            class="w-10 h-10 rounded bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 group-hover:bg-cyan-500 group-hover:text-black transition-all">
+                            <span class="material-symbols-outlined text-2xl">candlestick_chart</span>
+                        </div>
+                        <span
+                            class="material-symbols-outlined text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all">arrow_forward</span>
+                    </div>
+                    <h3
+                        class="font-heading text-xl font-bold text-white group-hover:text-cyan-400 transition-colors mb-2">
+                        STOCKS</h3>
+                    <p class="font-body text-slate-300 text-sm leading-relaxed">
+                        Explore Indian equities, market prices and sector-level activity.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-3 border-t border-white/5 font-mono text-xs text-cyan-400 font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-all">
+                    <span>OPEN STOCKS TERMINAL</span>
+                    <span class="material-symbols-outlined text-xs">chevron_right</span>
+                </div>
+            </div>
+
+            <!-- STOCK ANALYSIS CARD -->
+            <div onclick="window.location.href='analysis.html'"
+                class="card p-6 cursor-pointer group hover:bg-white/10 hover:border-indigo-500/50 hover:scale-[1.01] transition-all flex flex-col justify-between h-full">
+                <div>
+                    <div class="flex items-center justify-between mb-4 pb-4 border-b border-white/10">
+                        <div
+                            class="w-10 h-10 rounded bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:bg-indigo-500 group-hover:text-black transition-all">
+                            <span class="material-symbols-outlined text-2xl">query_stats</span>
+                        </div>
+                        <span
+                            class="material-symbols-outlined text-slate-500 group-hover:text-indigo-400 group-hover:translate-x-1 transition-all">arrow_forward</span>
+                    </div>
+                    <h3
+                        class="font-heading text-xl font-bold text-white group-hover:text-indigo-400 transition-colors mb-2">
+                        STOCK ANALYSIS</h3>
+                    <p class="font-body text-slate-300 text-sm leading-relaxed">
+                        Analyse individual stocks and review their anomaly and risk assessment.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-3 border-t border-white/5 font-mono text-xs text-indigo-400 font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-all">
+                    <span>OPEN STOCK ANALYSIS</span>
+                    <span class="material-symbols-outlined text-xs">chevron_right</span>
+                </div>
+            </div>
+
+            <!-- WATCHLIST CARD -->
+            <div onclick="window.location.href='watchlist.html'"
+                class="card p-6 cursor-pointer group hover:bg-white/10 hover:border-amber-500/50 hover:scale-[1.01] transition-all flex flex-col justify-between h-full">
+                <div>
+                    <div class="flex items-center justify-between mb-4 pb-4 border-b border-white/10">
+                        <div
+                            class="w-10 h-10 rounded bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:bg-amber-500 group-hover:text-black transition-all">
+                            <span class="material-symbols-outlined text-2xl">visibility</span>
+                        </div>
+                        <span
+                            class="material-symbols-outlined text-slate-500 group-hover:text-amber-400 group-hover:translate-x-1 transition-all">arrow_forward</span>
+                    </div>
+                    <h3
+                        class="font-heading text-xl font-bold text-white group-hover:text-amber-400 transition-colors mb-2">
+                        WATCHLIST</h3>
+                    <p class="font-body text-slate-300 text-sm leading-relaxed">
+                        Track selected stocks and monitor changes across your watchlist.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-3 border-t border-white/5 font-mono text-xs text-amber-400 font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-all">
+                    <span>OPEN WATCHLIST</span>
+                    <span class="material-symbols-outlined text-xs">chevron_right</span>
+                </div>
+            </div>
+
+            <!-- INDICES CARD -->
+            <div onclick="window.location.href='indices.html'"
+                class="card p-6 cursor-pointer group hover:bg-white/10 hover:border-emerald-500/50 hover:scale-[1.01] transition-all flex flex-col justify-between h-full">
+                <div>
+                    <div class="flex items-center justify-between mb-4 pb-4 border-b border-white/10">
+                        <div
+                            class="w-10 h-10 rounded bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-black transition-all">
+                            <span class="material-symbols-outlined text-2xl">timeline</span>
+                        </div>
+                        <span
+                            class="material-symbols-outlined text-slate-500 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all">arrow_forward</span>
+                    </div>
+                    <h3
+                        class="font-heading text-xl font-bold text-white group-hover:text-emerald-400 transition-colors mb-2">
+                        INDICES</h3>
+                    <p class="font-body text-slate-300 text-sm leading-relaxed">
+                        Monitor major Indian indices, market breadth and sector movements.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-3 border-t border-white/5 font-mono text-xs text-emerald-400 font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-all">
+                    <span>OPEN INDICES HUB</span>
+                    <span class="material-symbols-outlined text-xs">chevron_right</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Interactive Modal Dialog Container -->
+    <div id="app-modal"
+        class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 transition-all duration-300">
+        <div
+            class="bg-slate-900 border border-white/20 rounded-xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center px-6 py-4 border-b border-white/10 bg-white/5">
+                <div class="flex items-center gap-3">
+                    <div id="modal-icon"
+                        class="w-8 h-8 rounded bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                        <span class="material-symbols-outlined">analytics</span>
+                    </div>
+                    <h3 id="modal-title" class="font-headline-md text-xl font-bold text-white">Title</h3>
+                </div>
+                <button onclick="closeModal()"
+                    class="text-white/60 hover:text-white hover:bg-white/10 w-8 h-8 rounded-full flex items-center justify-center transition-all">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <!-- Modal Body -->
+            <div id="modal-body" class="p-6 overflow-y-auto flex-grow font-body-md text-white/80 space-y-4">
+                <!-- Dynamic Content -->
+            </div>
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 border-t border-white/10 bg-white/5 flex justify-end gap-3">
+                <button onclick="closeModal()"
+                    class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded font-data-mono text-xs transition-all">
+                    CLOSE TERMINAL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Footer -->
+    <footer class="global-footer">
+        <div class="global-footer-container">
+            <div class="global-footer-text">
+                © 2026 CLEANDATAFLOW TERMINAL 2.0. PRECISION DATA SYSTEMS.
+            </div>
+            <div class="global-footer-links">
+                <a class="global-footer-link" href="index.html">TERMINAL HOME</a>
+                <a class="global-footer-link" href="stocks.html">STOCKS</a>
+                <a class="global-footer-link" href="analysis.html">STOCK ANALYSIS</a>
+                <a class="global-footer-link" href="indices.html">INDICES</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactivity Logic -->
+    <script>
+        // System Status Clock & Navigation Helpers
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof initGlobalClock === 'function') initGlobalClock();
+            if (typeof initActiveNavHighlight === 'function') initActiveNavHighlight();
+        });
+    </script>
+</body>
+
+</html>
